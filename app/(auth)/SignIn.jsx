@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const SignIn = () => {
@@ -16,17 +16,19 @@ const SignIn = () => {
       console.log('login')
       console.log(formdataState)
 
-      if((formdataState.email === "a") && (formdataState.password=== "a")){
-        console.log("Login Successfull")
-        router.replace("/(root)/(tabs)/Home")
-      }else{
-        // alert("Invalid Email or Password")
-        Alert.alert(
-      "Invalid Email or Password",
-      "",
-      [{ text: "OK", onPress: () => console.log("OK Pressed") }]
-    );
-      }
+    //   if((formdataState.email === "a") && (formdataState.password=== "a")){
+    //     console.log("Login Successfull")
+    //     router.replace("/(root)/(tabs)/Home")
+    //   }else{
+    //     // alert("Invalid Email or Password")
+    //     Alert.alert(
+    //   "Invalid Email or Password",
+    //   "",
+    //   [{ text: "OK", onPress: () => console.log("OK Pressed") }]
+    // );
+    //   }
+
+     router.replace("/(root)/(tabs)/Home")
       
 
     }catch(err){
@@ -37,7 +39,7 @@ const SignIn = () => {
     <SafeAreaView style={{ flex: 1, 
     // justifyContent: 'center', 
     // alignItems: 'center' 
-    backgroundColor: "#f7f9fb"
+    backgroundColor: "#EEF0FF"
     }} >
       <>
       {/* logo   */}
@@ -58,6 +60,7 @@ const SignIn = () => {
           <Text style={styles.formTitle}>Email : </Text>
           <TextInput 
            style={styles.formInput}
+           elevation={1}
            placeholder="name@example.com"
            placeholderTextColor="#737686"
            keyboardType="email-address"
@@ -76,6 +79,7 @@ const SignIn = () => {
           <Text style={styles.formTitle}>Password : </Text>
           <TextInput 
            style={styles.formInput}
+           elevation={1}
            placeholder="*******"
            placeholderTextColor="#737686"
            keyboardType="default"
