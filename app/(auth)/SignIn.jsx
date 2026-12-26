@@ -1,6 +1,7 @@
+import { Colors, Fonts } from "@/constants/GlobalColors";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const SignIn = () => {
@@ -16,17 +17,19 @@ const SignIn = () => {
       console.log('login')
       console.log(formdataState)
 
-      if((formdataState.email === "a") && (formdataState.password=== "a")){
-        console.log("Login Successfull")
-        router.replace("/(root)/(tabs)/Home")
-      }else{
-        // alert("Invalid Email or Password")
-        Alert.alert(
-      "Invalid Email or Password",
-      "",
-      [{ text: "OK", onPress: () => console.log("OK Pressed") }]
-    );
-      }
+    //   if((formdataState.email === "a") && (formdataState.password=== "a")){
+    //     console.log("Login Successfull")
+    //     router.replace("/(root)/(tabs)/Home")
+    //   }else{
+    //     // alert("Invalid Email or Password")
+    //     Alert.alert(
+    //   "Invalid Email or Password",
+    //   "",
+    //   [{ text: "OK", onPress: () => console.log("OK Pressed") }]
+    // );
+    //   }
+
+     router.replace("/(root)/(tabs)/Home")
       
 
     }catch(err){
@@ -37,7 +40,7 @@ const SignIn = () => {
     <SafeAreaView style={{ flex: 1, 
     // justifyContent: 'center', 
     // alignItems: 'center' 
-    backgroundColor: "#f7f9fb"
+    backgroundColor: Colors.background
     }} >
       <>
       {/* logo   */}
@@ -58,8 +61,9 @@ const SignIn = () => {
           <Text style={styles.formTitle}>Email : </Text>
           <TextInput 
            style={styles.formInput}
+           elevation={1}
            placeholder="name@example.com"
-           placeholderTextColor="#737686"
+           placeholderTextColor={Colors.textMuted}
            keyboardType="email-address"
            autoCapitalize="none"
            autoCorrect={false}
@@ -76,8 +80,9 @@ const SignIn = () => {
           <Text style={styles.formTitle}>Password : </Text>
           <TextInput 
            style={styles.formInput}
+           elevation={1}
            placeholder="*******"
-           placeholderTextColor="#737686"
+           placeholderTextColor={Colors.textMuted}
            keyboardType="default"
            autoCapitalize="none"
            autoCorrect={false}
@@ -143,14 +148,14 @@ const styles = StyleSheet.create({
     // borderWidth:1,
   },
   appTitle:{
-    fontSize:32,
-    fontWeight:'bold',
-    color:'black',
+    fontSize: Fonts.size.xxl,
+    fontWeight: Fonts.weight.bold,
+    color: Colors.textPrimary,
   },
   appTitleSub:{
-    fontSize:12,
-    fontWeight:'400',
-    color:'#737686',
+    fontSize: Fonts.size.xs,
+    fontWeight: Fonts.weight.regular,
+    color: Colors.textMuted,
   },
 
   formWrap:{
@@ -168,9 +173,9 @@ const styles = StyleSheet.create({
   },
 
   formTitle:{
-    fontSize:16,
-    fontWeight:'500',
-    color:'black',
+    fontSize: Fonts.size.base,
+    fontWeight: Fonts.weight.medium,
+    color: Colors.textPrimary,
   },
   formInput:{
     // borderWidth:1,
@@ -178,11 +183,11 @@ const styles = StyleSheet.create({
     borderRadius:10,
     padding:10,
     marginTop:8,
-    color:'black',
-    fontSize:14,
-    fontWeight:'500',
-    boxShadow:'0px 0px 8px 0px rgba(0, 0, 0, 0.05)',
-    backgroundColor:'#F3F4F6',
+    color: Colors.textPrimary,
+    fontSize: Fonts.size.sm,
+    fontWeight: Fonts.weight.medium,
+    boxShadow: Colors.shadowInput,
+    backgroundColor: Colors.inputBackground,
   },
 
   loginBtn:{
@@ -194,10 +199,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius:10,
-    backgroundColor:'#2762EA',
+    backgroundColor: Colors.primaryAuth,
   },
   loginBtnText:{
-    color: "#FFFFFF"
+    color: Colors.textInverse
   },
 
 
@@ -208,8 +213,8 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   signUpBtn:{
-    color: "#2762EA",
-    fontSize: 14,
-    fontWeight: '600',
+    color: Colors.primaryAuth,
+    fontSize: Fonts.size.sm,
+    fontWeight: Fonts.weight.semibold,
   }
 })
