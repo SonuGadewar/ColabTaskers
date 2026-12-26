@@ -1,3 +1,4 @@
+import { Colors, Fonts } from "@/constants/GlobalColors";
 import { Ionicons } from "@expo/vector-icons";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -20,7 +21,7 @@ const Settings = () => {
         <View style={styles.settingHeaderMenuWrap}>
           <Ionicons
             name="ellipsis-vertical"
-            color="#000000"
+            color={Colors.textPrimary}
             size={22}
             // elevation={1}
           />
@@ -58,7 +59,7 @@ export default Settings;
 const styles = StyleSheet.create({
   settingsWrap: {
     flex: 1,
-    backgroundColor: "#EEF0FF",
+    backgroundColor: Colors.background,
     // paddingRight: 10,
     // paddingLeft: 10,
     // borderColor: "red",
@@ -78,8 +79,8 @@ const styles = StyleSheet.create({
   },
 
   settingHeaderText: {
-    fontSize: 22,
-    fontWeight: "500",
+    fontSize: Fonts.size.xl,
+    fontWeight: Fonts.weight.medium,
   },
   settingHeaderMenuWrap: {
     // height: 40,
@@ -93,13 +94,13 @@ const styles = StyleSheet.create({
   },
 
   profileCardWrap: {
-    backgroundColor: "#ffffff",
+    backgroundColor: Colors.surface,
     marginHorizontal: 20,
     marginTop: 30,
     borderRadius: 10,
     height: 250,
     // elevation: 1,
-    shadowColor: "#000",
+    shadowColor: Colors.shadow,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -129,8 +130,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   profileCardUserNameText: {
-    fontSize: 22,
-    fontWeight: 500,
+    fontSize: Fonts.size.xl,
+    fontWeight: Fonts.weight.medium,
   },
   profileCardEmailName: {
     height: 25,
@@ -139,9 +140,9 @@ const styles = StyleSheet.create({
   },
 
   profileCardEmailText: {
-    fontSize: 15,
-    fontWeight: 500,
-    color: "#5C5F61",
+    fontSize: Fonts.size.md,
+    fontWeight: Fonts.weight.medium,
+    color: Colors.textEmail,
   },
 
   profileCardEditBtnWrap: {
@@ -154,7 +155,7 @@ const styles = StyleSheet.create({
   },
 
   profileCardEditBtn: {
-    borderColor: "#2563EB",
+    borderColor: Colors.primary,
     borderWidth: 2,
     height: 40,
     width: "70%",
@@ -163,8 +164,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   profileCardEditBtnText: {
-    fontSize: 18,
-    fontWeight: 600,
-    color: "#2563EB",
+    fontSize: Fonts.size.lg,
+    fontWeight: Fonts.weight.semibold,
+    color: Colors.primary,
   },
 });

@@ -1,9 +1,16 @@
+import { Colors } from "@/constants/GlobalColors";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 
 export default function TabLayout() {
     return (
-        <Tabs screenOptions={{ headerShown: false }}>
+        <Tabs
+            screenOptions={{
+                headerShown: false,
+                tabBarActiveTintColor: Colors.primary,
+                tabBarInactiveTintColor: Colors.textMuted,
+            }}
+        >
             <Tabs.Screen
                 name="Home"
                 options={{

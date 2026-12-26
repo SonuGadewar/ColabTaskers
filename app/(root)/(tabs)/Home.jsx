@@ -1,3 +1,4 @@
+import { Colors, Fonts } from "@/constants/GlobalColors";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -26,7 +27,7 @@ export default Home;
 const styles = StyleSheet.create({
   homeWrap: {
     flex: 1,
-    backgroundColor: "#EEF0FF",
+    backgroundColor: Colors.background,
     paddingRight: 10,
     paddingLeft: 10,
     // borderColor:"red",
@@ -44,8 +45,8 @@ const styles = StyleSheet.create({
   },
 
   userWelcomeText: {
-    fontSize: 22,
-    fontWeight: "500",
+    fontSize: Fonts.size.xl,
+    fontWeight: Fonts.weight.medium,
     // color:'#2762EA',
   },
 

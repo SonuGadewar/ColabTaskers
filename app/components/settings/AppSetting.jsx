@@ -1,3 +1,4 @@
+import { Colors, Fonts } from "@/constants/GlobalColors";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { StyleSheet, Switch, Text, View } from "react-native";
@@ -29,7 +30,7 @@ const AppSetting = () => {
         <View style={styles.accountCardTile}>
           {/* icon  */}
           <View style={styles.accountCardTileIcon}>
-            <Ionicons name="language" size={20} color="#000000" />
+            <Ionicons name="language" size={20} color={Colors.textPrimary} />
           </View>
 
           {/* text  */}
@@ -49,7 +50,7 @@ const AppSetting = () => {
             <Ionicons
               name="chevron-forward-outline"
               size={20}
-              color="#000000"
+              color={Colors.textPrimary}
             />
           </View>
         </View>
@@ -58,7 +59,7 @@ const AppSetting = () => {
         <View style={[styles.accountCardTile, styles.accountCardLastTile]}>
           {/* icon  */}
           <View style={styles.accountCardTileIcon}>
-            <Ionicons name="moon-outline" size={20} color="#000000" />
+            <Ionicons name="moon-outline" size={20} color={Colors.textPrimary} />
           </View>
 
           {/* text  */}
@@ -103,16 +104,16 @@ const styles = StyleSheet.create({
   },
 
   accountTitle: {
-    fontSize: 18,
-    fontWeight: 500,
-    color: "#38485D",
+    fontSize: Fonts.size.lg,
+    fontWeight: Fonts.weight.medium,
+    color: Colors.textSecondary,
   },
 
   accountCardWrap: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Colors.surface,
     borderRadius: 10,
     marginTop: 5,
-    boxShadow: "0px 0px 5px 3px rgba(0, 0, 0, .05)",
+    boxShadow: Colors.shadowCard,
   },
 
   accountCardTile: {
@@ -121,7 +122,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
 
     borderBottomWidth: StyleSheet.hairlineWidth, // thinnest line possible
-    borderBottomColor: "#E5E7EB", // or "rgba(0, 0, 0, 0.08)"
+    borderBottomColor: Colors.border, // or "rgba(0, 0, 0, 0.08)"
   },
 
   accountCardLastTile: {
@@ -150,9 +151,9 @@ const styles = StyleSheet.create({
   },
 
   accountCardTileText: {
-    fontSize: 16,
-    color: "#000000",
-    fontWeight: 500,
+    fontSize: Fonts.size.base,
+    color: Colors.textPrimary,
+    fontWeight: Fonts.weight.medium,
   },
 
   accountCardTileNotificationWrap: {
@@ -165,15 +166,15 @@ const styles = StyleSheet.create({
   },
 
   accountCardTileNotification: {
-    backgroundColor: "#2563EB",
+    backgroundColor: Colors.primary,
     paddingHorizontal: 10,
     borderRadius: 10,
   },
 
   accountCardTileNotificationNumber: {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontWeight: 500,
+    color: Colors.textInverse,
+    fontSize: Fonts.size.md,
+    fontWeight: Fonts.weight.medium,
   },
 
   accountCardTileActionWrap: {
