@@ -8,10 +8,16 @@ export const Colors = {
   // Backgrounds & Surfaces
   background: "#EEF0FF",
   surface: "#FFFFFF",
+  surfaceContainer: "#E2E6FA",
+  surfaceVariant: "#E0E3E5",
   inputBackground: "#F3F4F6",
   adaptiveIconBackground: "#E6F4FE",
   splashLight: "#FFFFFF",
   splashDark: "#000000",
+
+  // Badges & Chips
+  badgeBackground: "#D3E4FE",
+  badgeText: "#0B1C30",
 
   // Text & Icons
   textPrimary: "#000000",
@@ -25,11 +31,13 @@ export const Colors = {
 
   // Borders & Dividers
   border: "#E5E7EB",
+  outlineVariant: "#C3C6D7",
 
   // Shadows
   shadow: "#000000",
   shadowCard: "0px 0px 5px 3px rgba(0, 0, 0, .05)",
   shadowInput: "0px 0px 8px 0px rgba(0, 0, 0, 0.05)",
+  fabShadow: "0px 8px 24px rgba(0, 0, 0, 0.16)",
 };
 
 export const Fonts = {
