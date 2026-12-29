@@ -4,6 +4,8 @@ export const Colors = {
   // Brand & Accent
   primary: "#2563EB",
   primaryAuth: "#2762EA",
+  primarySoft: "rgba(37, 99, 235, 0.1)",
+  primarySoftBorder: "rgba(37, 99, 235, 0.2)",
 
   // Backgrounds & Surfaces
   background: "#EEF0FF",
@@ -32,6 +34,7 @@ export const Colors = {
   // Borders & Dividers
   border: "#E5E7EB",
   outlineVariant: "#C3C6D7",
+  cardBorder: "rgba(195, 198, 215, 0.25)",
 
   // Shadows
   shadow: "#000000",

@@ -24,6 +24,17 @@ const Home = () => {
     router.push("/(root)/(tabs)/Groups");
   };
 
+  const handleOpenGroupDetail = (group) => {
+    router.push({
+      pathname: "/(root)/group/[id]",
+      params: {
+        id: group.id,
+        name: group.name,
+        emoji: group.emoji,
+      },
+    });
+  };
+
   const handleCreateGroup = ({ name, emoji }) => {
     const newGroup = {
       id: `group-${Date.now()}`,
@@ -83,7 +94,7 @@ const Home = () => {
             <GroupCard
               key={group.id}
               group={group}
-              onPress={handleOpenGroups}
+              onPress={() => handleOpenGroupDetail(group)}
             />
           ))}
 
