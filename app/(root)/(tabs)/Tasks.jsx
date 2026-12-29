@@ -6,13 +6,7 @@ import { useTasks } from "@/context/TasksContext";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const FILTER_OPTIONS = [
@@ -27,7 +21,7 @@ const Tasks = () => {
 
   const activeTasks = useMemo(
     () => tasks.filter((task) => task.status === "Active"),
-    [tasks]
+    [tasks],
   );
 
   const filteredTasks = useMemo(() => {
@@ -39,7 +33,7 @@ const Tasks = () => {
     const counts = { All: activeTasks.length };
     for (const cat of TASK_CATEGORIES) {
       counts[cat.id] = activeTasks.filter(
-        (task) => task.category === cat.id
+        (task) => task.category === cat.id,
       ).length;
     }
     return counts;
@@ -259,16 +253,19 @@ const styles = StyleSheet.create({
   },
   filterBar: {
     flexGrow: 0,
+    flexShrink: 0,
     marginBottom: 8,
   },
   filterContent: {
     paddingHorizontal: 18,
     gap: 8,
-    paddingBottom: 6,
+    paddingVertical: 4,
+    alignItems: "center",
   },
   filterChip: {
     flexDirection: "row",
     alignItems: "center",
+    minHeight: 36,
     gap: 6,
     backgroundColor: Colors.surface,
     paddingHorizontal: 12,
@@ -286,8 +283,10 @@ const styles = StyleSheet.create({
   },
   filterChipText: {
     fontSize: Fonts.size.sm,
+    lineHeight: 18,
     fontWeight: Fonts.weight.semibold,
     color: Colors.textSecondary,
+    includeFontPadding: false,
   },
   filterChipTextActive: {
     color: Colors.textInverse,
@@ -295,7 +294,7 @@ const styles = StyleSheet.create({
   filterCount: {
     backgroundColor: Colors.inputBackground,
     paddingHorizontal: 6,
-    paddingVertical: 1,
+    paddingVertical: 2,
     borderRadius: 9999,
   },
   filterCountActive: {
@@ -303,8 +302,10 @@ const styles = StyleSheet.create({
   },
   filterCountText: {
     fontSize: 11,
+    lineHeight: 14,
     fontWeight: Fonts.weight.bold,
     color: Colors.textSecondary,
+    includeFontPadding: false,
   },
   filterCountTextActive: {
     color: Colors.textInverse,

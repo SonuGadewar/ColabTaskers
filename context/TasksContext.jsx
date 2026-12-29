@@ -1,4 +1,8 @@
-import { INITIAL_GROUPS, INITIAL_TASKS } from "@/constants/mockGroups";
+import {
+  INITIAL_CATALOG_ITEMS,
+  INITIAL_GROUPS,
+  INITIAL_TASKS,
+} from "@/constants/mockGroups";
 import { createContext, useContext, useState } from "react";
 
 const SONU_AVATAR = require("../assets/images/avatars/member-sonu.jpg");
@@ -8,6 +12,7 @@ const TasksContext = createContext(null);
 export const TasksProvider = ({ children }) => {
   const [groups] = useState(INITIAL_GROUPS);
   const [tasks, setTasks] = useState(INITIAL_TASKS);
+  const [catalogItems, setCatalogItems] = useState(INITIAL_CATALOG_ITEMS);
 
   const createTask = ({ title, category = "Shopping", groupId = "personal", items = [] }) => {
     const newTask = {
@@ -94,16 +99,54 @@ export const TasksProvider = ({ children }) => {
     );
   };
 
+  const addCatalogItem = ({ name, category, quantityType }) => {
+    const trimmedName = name.trim();
+    if (!trimmedName) return null;
+    const newItem = {
+      id: `cat-item-${Date.now()}`,
+      name: trimmedName,
+      category: category || "Pantry",
+      quantityType: quantityType?.trim() || "1 pc",
+    };
+    setCatalogItems((prev) => [newItem, ...prev]);
+    return newItem;
+  };
+
+  const updateCatalogItem = (itemId, { name, category, quantityType }) => {
+    const trimmedName = name.trim();
+    if (!trimmedName) return;
+    setCatalogItems((prev) =>
+      prev.map((item) =>
+        item.id === itemId
+          ? {
+              ...item,
+              name: trimmedName,
+              category: category || item.category,
+              quantityType: quantityType?.trim() || "1 pc",
+            }
+          : item
+      )
+    );
+  };
+
+  const deleteCatalogItem = (itemId) => {
+    setCatalogItems((prev) => prev.filter((item) => item.id !== itemId));
+  };
+
   return (
     <TasksContext.Provider
       value={{
         groups,
         tasks,
+        catalogItems,
         createTask,
         toggleTaskItem,
         addTaskItem,
         removeTaskItem,
         toggleTaskStatus,
+        addCatalogItem,
+        updateCatalogItem,
+        deleteCatalogItem,
       }}
     >
       {children}

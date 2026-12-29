@@ -31,6 +31,104 @@ export const TASK_CATEGORIES = [
 export const getCategoryMeta = (categoryId) =>
   TASK_CATEGORIES.find((cat) => cat.id === categoryId) || TASK_CATEGORIES[0];
 
+export const ITEM_CATEGORIES = [
+  {
+    id: "Dairy",
+    label: "Dairy",
+    icon: "water-outline",
+    color: "#004AC6",
+    bg: "#DBE1FF",
+  },
+  {
+    id: "Produce",
+    label: "Produce",
+    icon: "leaf-outline",
+    color: "#783200",
+    bg: "#FFDBCA",
+  },
+  {
+    id: "Pantry",
+    label: "Pantry",
+    icon: "cube-outline",
+    color: "#0B1C30",
+    bg: "#D3E4FE",
+  },
+  {
+    id: "Frozen",
+    label: "Frozen",
+    icon: "snow-outline",
+    color: "#0369A1",
+    bg: "#E0F2FE",
+  },
+  {
+    id: "Bakery",
+    label: "Bakery",
+    icon: "cafe-outline",
+    color: "#38485D",
+    bg: "#E2E6FA",
+  },
+  {
+    id: "Household",
+    label: "Household",
+    icon: "home-outline",
+    color: "#434655",
+    bg: "#E0E3E5",
+  },
+];
+
+export const getItemCategoryMeta = (categoryId) =>
+  ITEM_CATEGORIES.find((cat) => cat.id === categoryId) || ITEM_CATEGORIES[0];
+
+export const QUANTITY_TYPE_PRESETS = [
+  "1 pc",
+  "12pk",
+  "1 loaf",
+  "Per lb",
+  "1 kg",
+  "1 L",
+  "32oz",
+  "1 pack",
+];
+
+export const INITIAL_CATALOG_ITEMS = [
+  {
+    id: "cat-item-1",
+    name: "Organic Large Eggs",
+    category: "Dairy",
+    quantityType: "12pk",
+  },
+  {
+    id: "cat-item-2",
+    name: "Whole Wheat Bread",
+    category: "Bakery",
+    quantityType: "1 loaf",
+  },
+  {
+    id: "cat-item-3",
+    name: "Honeycrisp Apples",
+    category: "Produce",
+    quantityType: "Per lb",
+  },
+  {
+    id: "cat-item-4",
+    name: "Greek Yogurt",
+    category: "Dairy",
+    quantityType: "32oz",
+  },
+  {
+    id: "cat-item-5",
+    name: "Extra Virgin Olive Oil",
+    category: "Pantry",
+    quantityType: "1 L",
+  },
+  {
+    id: "cat-item-6",
+    name: "Frozen Mixed Berries",
+    category: "Frozen",
+    quantityType: "1 pack",
+  },
+];
+
 export const INITIAL_GROUPS = [
   {
     id: "personal",
