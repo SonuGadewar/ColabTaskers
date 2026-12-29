@@ -4,9 +4,10 @@ import NewListModal from "@/app/components/group/NewListModal";
 import ShoppingListsSection from "@/app/components/group/ShoppingListsSection";
 import { Colors, Fonts } from "@/constants/GlobalColors";
 import { getGroupDetails } from "@/constants/mockGroups";
+import { useTasks } from "@/context/TasksContext";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Pressable,
@@ -30,9 +31,24 @@ const GroupDetailScreen = () => {
     emoji: fallbackEmoji,
   });
 
+  const { tasks, createTask } = useTasks();
   const [members, setMembers] = useState(group.members);
-  const [shoppingLists, setShoppingLists] = useState(group.shoppingLists);
   const [isNewListOpen, setIsNewListOpen] = useState(false);
+
+  const shoppingLists = useMemo(
+    () =>
+      tasks
+        .filter((task) => task.groupId === group.id)
+        .map((task) => ({
+          id: task.id,
+          title: task.title,
+          itemCount: task.items?.length || 0,
+          status: task.status,
+          createdBy: task.createdBy,
+          creatorAvatar: task.creatorAvatar,
+        })),
+    [tasks, group.id]
+  );
 
   useEffect(() => {
     const resolved = getGroupDetails(groupId, {
@@ -40,7 +56,6 @@ const GroupDetailScreen = () => {
       emoji: fallbackEmoji,
     });
     setMembers(resolved.members);
-    setShoppingLists(resolved.shoppingLists);
   }, [groupId, fallbackName, fallbackEmoji]);
 
   const handleInviteSubmit = (query) => {
@@ -58,17 +73,11 @@ const GroupDetailScreen = () => {
   };
 
   const handleCreateList = (title) => {
-    setShoppingLists((prev) => [
-      {
-        id: `list-${Date.now()}`,
-        title,
-        itemCount: 0,
-        status: "Active",
-        createdBy: "Sonu",
-        creatorAvatar: DEFAULT_AVATAR,
-      },
-      ...prev,
-    ]);
+    createTask({
+      title,
+      category: "Shopping",
+      groupId: group.id,
+    });
   };
 
   return (
@@ -134,7 +143,12 @@ const GroupDetailScreen = () => {
         <ShoppingListsSection
           lists={shoppingLists}
           onNewListPress={() => setIsNewListOpen(true)}
-          onListPress={() => router.push("/(root)/(tabs)/Lists")}
+          onListPress={(item) =>
+            router.push({
+              pathname: "/(root)/task/[id]",
+              params: { id: item.id, title: item.title },
+            })
+          }
         />
       </ScrollView>
 
