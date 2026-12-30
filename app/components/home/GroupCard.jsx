@@ -4,9 +4,19 @@ import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 const DEFAULT_AVATAR = require("../../../assets/images/user.png");
 
-const GroupCard = ({ group, onPress }) => {
+const GroupCard = ({
+  group,
+  onPress,
+  showRoleBadge = false,
+  activeTaskCount,
+}) => {
   const avatars = group.avatars?.length ? group.avatars : [DEFAULT_AVATAR];
   const memberLabel = group.memberCount === 1 ? "member" : "members";
+  const roleLabel = group.isDefault
+    ? "Personal"
+    : group.isAdmin
+      ? "Admin"
+      : "Member";
 
   return (
     <Pressable
@@ -17,9 +27,32 @@ const GroupCard = ({ group, onPress }) => {
     >
       <View style={styles.topRow}>
         <View style={styles.titleBlock}>
-          <Text style={styles.groupTitle} numberOfLines={1}>
-            {group.emoji} {group.name}
-          </Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.groupTitle} numberOfLines={1}>
+              {group.emoji} {group.name}
+            </Text>
+            {showRoleBadge && (
+              <View
+                style={[
+                  styles.roleBadge,
+                  group.isAdmin
+                    ? styles.roleBadgeAdmin
+                    : styles.roleBadgeMember,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.roleBadgeText,
+                    group.isAdmin
+                      ? styles.roleBadgeTextAdmin
+                      : styles.roleBadgeTextMember,
+                  ]}
+                >
+                  {roleLabel}
+                </Text>
+              </View>
+            )}
+          </View>
           <View style={styles.activityRow}>
             <Ionicons
               name="time-outline"
@@ -57,9 +90,18 @@ const GroupCard = ({ group, onPress }) => {
           )}
         </View>
 
-        <Text style={styles.memberCountText}>
-          {group.memberCount} {memberLabel}
-        </Text>
+        <View style={styles.rightMetaRow}>
+          {typeof activeTaskCount === "number" && (
+            <View style={styles.taskCountPill}>
+              <Text style={styles.taskCountText}>
+                {activeTaskCount} {activeTaskCount === 1 ? "task" : "tasks"}
+              </Text>
+            </View>
+          )}
+          <Text style={styles.memberCountText}>
+            {group.memberCount} {memberLabel}
+          </Text>
+        </View>
       </View>
     </Pressable>
   );
@@ -91,11 +133,38 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingRight: 8,
   },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
   groupTitle: {
     fontSize: Fonts.size.base,
     fontWeight: Fonts.weight.semibold,
     color: Colors.textPrimary,
     lineHeight: 22,
+    flexShrink: 1,
+  },
+  roleBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 9999,
+  },
+  roleBadgeAdmin: {
+    backgroundColor: Colors.primarySoft,
+  },
+  roleBadgeMember: {
+    backgroundColor: Colors.inputBackground,
+  },
+  roleBadgeText: {
+    fontSize: 11,
+    fontWeight: Fonts.weight.semibold,
+  },
+  roleBadgeTextAdmin: {
+    color: Colors.primary,
+  },
+  roleBadgeTextMember: {
+    color: Colors.textSecondary,
   },
   activityRow: {
     flexDirection: "row",
@@ -143,6 +212,22 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: Fonts.weight.bold,
     color: Colors.textSecondary,
+  },
+  rightMetaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  taskCountPill: {
+    backgroundColor: Colors.badgeBackground,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 9999,
+  },
+  taskCountText: {
+    fontSize: 11,
+    fontWeight: Fonts.weight.semibold,
+    color: Colors.badgeText,
   },
   memberCountText: {
     fontSize: Fonts.size.xs,

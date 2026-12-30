@@ -2,10 +2,10 @@ import CreateGroupCard from "@/app/components/home/CreateGroupCard";
 import CreateGroupModal from "@/app/components/home/CreateGroupModal";
 import GroupCard from "@/app/components/home/GroupCard";
 import { Colors, Fonts } from "@/constants/GlobalColors";
-import { INITIAL_GROUPS } from "@/constants/mockGroups";
+import { useTasks } from "@/context/TasksContext";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Image,
   Pressable,
@@ -17,8 +17,13 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const Home = () => {
-  const [groups, setGroups] = useState(INITIAL_GROUPS);
+  const { groups, createGroup } = useTasks();
   const [isCreateModalVisible, setIsCreateModalVisible] = useState(false);
+
+  const adminGroups = useMemo(
+    () => groups.filter((group) => group.isAdmin),
+    [groups]
+  );
 
   const handleOpenGroups = () => {
     router.push("/(root)/(tabs)/Groups");
@@ -36,16 +41,7 @@ const Home = () => {
   };
 
   const handleCreateGroup = ({ name, emoji }) => {
-    const newGroup = {
-      id: `group-${Date.now()}`,
-      emoji,
-      name,
-      lastActive: "Active just now",
-      avatars: [require("../../../assets/images/user.png")],
-      extraCount: 0,
-      memberCount: 1,
-    };
-    setGroups((prev) => [newGroup, ...prev]);
+    createGroup({ name, emoji });
   };
 
   return (
@@ -74,7 +70,7 @@ const Home = () => {
           <View style={styles.sectionTitleGroup}>
             <Text style={styles.sectionTitle}>Your Groups</Text>
             <View style={styles.countBadge}>
-              <Text style={styles.countBadgeText}>{groups.length}</Text>
+              <Text style={styles.countBadgeText}>{adminGroups.length}</Text>
             </View>
           </View>
 
@@ -90,7 +86,7 @@ const Home = () => {
 
         {/* groups list */}
         <View style={styles.groupsList}>
-          {groups.map((group) => (
+          {adminGroups.map((group) => (
             <GroupCard
               key={group.id}
               group={group}

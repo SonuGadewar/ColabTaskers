@@ -5,14 +5,43 @@ import {
 } from "@/constants/mockGroups";
 import { createContext, useContext, useState } from "react";
 
+const DEFAULT_AVATAR = require("../assets/images/user.png");
 const SONU_AVATAR = require("../assets/images/avatars/member-sonu.jpg");
 
 const TasksContext = createContext(null);
 
 export const TasksProvider = ({ children }) => {
-  const [groups] = useState(INITIAL_GROUPS);
+  const [groups, setGroups] = useState(INITIAL_GROUPS);
   const [tasks, setTasks] = useState(INITIAL_TASKS);
   const [catalogItems, setCatalogItems] = useState(INITIAL_CATALOG_ITEMS);
+
+  const createGroup = ({ name, emoji }) => {
+    const trimmed = name.trim();
+    if (!trimmed) return null;
+    const newGroup = {
+      id: `group-${Date.now()}`,
+      emoji: emoji || "🛒",
+      name: trimmed,
+      isAdmin: true,
+      lastActive: "Active just now",
+      avatars: [SONU_AVATAR || DEFAULT_AVATAR],
+      extraCount: 0,
+      memberCount: 1,
+      members: [
+        {
+          id: "m-sonu",
+          name: "Sonu",
+          isAdmin: true,
+          avatar: SONU_AVATAR || DEFAULT_AVATAR,
+        },
+      ],
+      masterItemsCount: 0,
+      masterPreviewEmojis: ["🥛", "🍎", "🥚"],
+      shoppingLists: [],
+    };
+    setGroups((prev) => [newGroup, ...prev]);
+    return newGroup;
+  };
 
   const createTask = ({ title, category = "Shopping", groupId = "personal", items = [] }) => {
     const newTask = {
@@ -139,6 +168,7 @@ export const TasksProvider = ({ children }) => {
         groups,
         tasks,
         catalogItems,
+        createGroup,
         createTask,
         toggleTaskItem,
         addTaskItem,

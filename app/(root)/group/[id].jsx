@@ -26,12 +26,17 @@ const GroupDetailScreen = () => {
   const fallbackName = Array.isArray(name) ? name[0] : name;
   const fallbackEmoji = Array.isArray(emoji) ? emoji[0] : emoji;
 
-  const group = getGroupDetails(groupId, {
-    name: fallbackName,
-    emoji: fallbackEmoji,
-  });
+  const { groups, tasks, createTask } = useTasks();
 
-  const { tasks, createTask } = useTasks();
+  const group = useMemo(() => {
+    const match = groups.find((entry) => entry.id === groupId);
+    if (match) return match;
+    return getGroupDetails(groupId, {
+      name: fallbackName,
+      emoji: fallbackEmoji,
+    });
+  }, [groups, groupId, fallbackName, fallbackEmoji]);
+
   const [members, setMembers] = useState(group.members);
   const [isNewListOpen, setIsNewListOpen] = useState(false);
 
@@ -51,12 +56,8 @@ const GroupDetailScreen = () => {
   );
 
   useEffect(() => {
-    const resolved = getGroupDetails(groupId, {
-      name: fallbackName,
-      emoji: fallbackEmoji,
-    });
-    setMembers(resolved.members);
-  }, [groupId, fallbackName, fallbackEmoji]);
+    setMembers(group.members);
+  }, [group]);
 
   const handleInviteSubmit = (query) => {
     const label = query.includes("@") ? query.split("@")[0] : query;
