@@ -1,8 +1,5 @@
 import { Colors, Fonts } from "@/constants/GlobalColors";
-import {
-  ITEM_CATEGORIES,
-  QUANTITY_TYPE_PRESETS,
-} from "@/constants/mockGroups";
+import { ITEM_CATEGORIES, ITEM_UNIT_OPTIONS } from "@/constants/mockGroups";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import {
@@ -10,7 +7,6 @@ import {
   Modal,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -25,18 +21,18 @@ const ItemFormModal = ({
   onSave,
 }) => {
   const [name, setName] = useState("");
-  const [quantityType, setQuantityType] = useState("1 pc");
+  const [unit, setUnit] = useState(ITEM_UNIT_OPTIONS[0]);
   const [category, setCategory] = useState(defaultCategory);
 
   useEffect(() => {
     if (!visible) return;
     if (editingItem) {
       setName(editingItem.name || "");
-      setQuantityType(editingItem.quantityType || "1 pc");
+      setUnit(editingItem.unit || ITEM_UNIT_OPTIONS[0]);
       setCategory(editingItem.category || defaultCategory);
     } else {
       setName("");
-      setQuantityType("1 pc");
+      setUnit(ITEM_UNIT_OPTIONS[0]);
       setCategory(defaultCategory);
     }
   }, [visible, editingItem, defaultCategory]);
@@ -46,7 +42,7 @@ const ItemFormModal = ({
     if (!trimmed) return;
     onSave({
       name: trimmed,
-      quantityType: quantityType.trim() || "1 pc",
+      unit,
       category,
     });
     onClose();
@@ -82,48 +78,37 @@ const ItemFormModal = ({
             placeholderTextColor={Colors.textMuted}
             style={styles.input}
             autoFocus
-            returnKeyType="next"
-          />
-
-          <Text style={styles.fieldLabel}>Quantity Type</Text>
-          <TextInput
-            value={quantityType}
-            onChangeText={setQuantityType}
-            placeholder="e.g. 12pk, 1 kg, Per lb"
-            placeholderTextColor={Colors.textMuted}
-            style={styles.input}
             returnKeyType="done"
             onSubmitEditing={handleSubmit}
           />
 
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.presetsScroll}
-          >
-            {QUANTITY_TYPE_PRESETS.map((preset) => {
-              const isSelected = quantityType.trim() === preset;
+          <Text style={styles.fieldLabel}>Unit</Text>
+          <View style={styles.unitGrid}>
+            {ITEM_UNIT_OPTIONS.map((opt) => {
+              const isSelected = unit === opt;
               return (
                 <Pressable
-                  key={preset}
-                  onPress={() => setQuantityType(preset)}
+                  key={opt}
+                  onPress={() => setUnit(opt)}
                   style={[
-                    styles.presetChip,
-                    isSelected && styles.presetChipSelected,
+                    styles.unitChip,
+                    isSelected && styles.unitChipSelected,
                   ]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
                 >
                   <Text
                     style={[
-                      styles.presetChipText,
-                      isSelected && styles.presetChipTextSelected,
+                      styles.unitChipText,
+                      isSelected && styles.unitChipTextSelected,
                     ]}
                   >
-                    {preset}
+                    {opt}
                   </Text>
                 </Pressable>
               );
             })}
-          </ScrollView>
+          </View>
 
           <Text style={styles.fieldLabel}>Category</Text>
           <View style={styles.categoryGrid}>
@@ -228,31 +213,31 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  presetsScroll: {
-    gap: 6,
-    paddingTop: 8,
-    paddingBottom: 2,
+  unitGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
   },
-  presetChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+  unitChip: {
+    paddingHorizontal: 13,
+    paddingVertical: 7,
     borderRadius: 9999,
     backgroundColor: Colors.inputBackground,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: Colors.border,
   },
-  presetChipSelected: {
+  unitChipSelected: {
     backgroundColor: Colors.primarySoft,
     borderColor: Colors.primary,
   },
-  presetChipText: {
+  unitChipText: {
     fontSize: Fonts.size.xs,
-    fontWeight: Fonts.weight.medium,
-    color: Colors.textSecondary,
-  },
-  presetChipTextSelected: {
-    color: Colors.primary,
     fontWeight: Fonts.weight.semibold,
+    color: Colors.textSecondary,
+    includeFontPadding: false,
+  },
+  unitChipTextSelected: {
+    color: Colors.primary,
   },
   categoryGrid: {
     flexDirection: "row",

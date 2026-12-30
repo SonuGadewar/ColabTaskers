@@ -18,7 +18,7 @@ const ItemCard = ({ item, onEdit, onDelete }) => {
             {item.name}
           </Text>
           <Text style={styles.itemMeta} numberOfLines={1}>
-            {item.category} · {item.quantityType}
+            {item.category} · {item.unit || "pcs"}
           </Text>
         </View>
       </View>

@@ -1,6 +1,7 @@
-import MasterItemsSection from "@/app/components/group/MasterItemsSection";
 import MembersSection from "@/app/components/group/MembersSection";
 import ShoppingListsSection from "@/app/components/group/ShoppingListsSection";
+import TemplateModal from "@/app/components/group/TemplateModal";
+import TemplatesSection from "@/app/components/group/TemplatesSection";
 import NewTaskModal from "@/app/components/tasks/NewTaskModal";
 import { Colors, Fonts } from "@/constants/GlobalColors";
 import { getGroupDetails } from "@/constants/mockGroups";
@@ -26,7 +27,16 @@ const GroupDetailScreen = () => {
   const fallbackName = Array.isArray(name) ? name[0] : name;
   const fallbackEmoji = Array.isArray(emoji) ? emoji[0] : emoji;
 
-  const { groups, tasks, createTask } = useTasks();
+  const {
+    groups,
+    tasks,
+    catalogItems,
+    templates,
+    createTask,
+    createTemplate,
+    updateTemplate,
+    deleteTemplate,
+  } = useTasks();
 
   const group = useMemo(() => {
     const match = groups.find((entry) => entry.id === groupId);
@@ -39,6 +49,14 @@ const GroupDetailScreen = () => {
 
   const [members, setMembers] = useState(group.members);
   const [isNewListOpen, setIsNewListOpen] = useState(false);
+  const [initialTemplateId, setInitialTemplateId] = useState(null);
+  const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
+  const [editingTemplate, setEditingTemplate] = useState(null);
+
+  const groupTemplates = useMemo(
+    () => templates.filter((tpl) => tpl.groupId === group.id),
+    [templates, group.id]
+  );
 
   const shoppingLists = useMemo(
     () =>
@@ -73,12 +91,30 @@ const GroupDetailScreen = () => {
     ]);
   };
 
-  const handleCreateTask = ({ title, category, groupId: targetGroupId }) => {
+  const handleCreateTask = ({
+    title,
+    category,
+    groupId: targetGroupId,
+    allowMemberAdd,
+    allowMemberDelete,
+    items,
+  }) => {
     createTask({
       title,
       category,
       groupId: targetGroupId || group.id,
+      allowMemberAdd,
+      allowMemberDelete,
+      items,
     });
+  };
+
+  const handleSaveTemplate = ({ title, category, items }) => {
+    if (editingTemplate) {
+      updateTemplate(editingTemplate.id, { title, category, items });
+    } else {
+      createTemplate({ groupId: group.id, title, category, items });
+    }
   };
 
   return (
@@ -130,20 +166,29 @@ const GroupDetailScreen = () => {
           onInviteSubmit={handleInviteSubmit}
         />
 
-        <MasterItemsSection
-          totalCount={group.masterItemsCount}
-          previewEmojis={group.masterPreviewEmojis}
-          onManagePress={() =>
-            Alert.alert(
-              "Master Items",
-              "Master Items Management screen is next."
-            )
-          }
+        <TemplatesSection
+          templates={groupTemplates}
+          isAdmin={Boolean(group.isAdmin)}
+          onNewTemplatePress={() => {
+            setEditingTemplate(null);
+            setIsTemplateModalOpen(true);
+          }}
+          onTemplatePress={(tpl) => {
+            setEditingTemplate(tpl);
+            setIsTemplateModalOpen(true);
+          }}
+          onUseTemplatePress={(tpl) => {
+            setInitialTemplateId(tpl.id);
+            setIsNewListOpen(true);
+          }}
         />
 
         <ShoppingListsSection
           lists={shoppingLists}
-          onNewListPress={() => setIsNewListOpen(true)}
+          onNewListPress={() => {
+            setInitialTemplateId(null);
+            setIsNewListOpen(true);
+          }}
           onListPress={(item) =>
             router.push({
               pathname: "/(root)/task/[id]",
@@ -155,9 +200,25 @@ const GroupDetailScreen = () => {
 
       <NewTaskModal
         visible={isNewListOpen}
+        groups={groups}
+        templates={templates}
         fixedGroupId={group.id}
-        onClose={() => setIsNewListOpen(false)}
+        initialTemplateId={initialTemplateId}
+        onClose={() => {
+          setIsNewListOpen(false);
+          setInitialTemplateId(null);
+        }}
         onCreate={handleCreateTask}
+      />
+
+      <TemplateModal
+        visible={isTemplateModalOpen}
+        template={editingTemplate}
+        catalogItems={catalogItems}
+        isAdmin={Boolean(group.isAdmin)}
+        onClose={() => setIsTemplateModalOpen(false)}
+        onSave={handleSaveTemplate}
+        onDelete={deleteTemplate}
       />
     </SafeAreaView>
   );

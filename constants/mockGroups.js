@@ -4,6 +4,12 @@ const PRIYA_AVATAR = require("../assets/images/avatars/member-priya.jpg");
 const RIYA_AVATAR = require("../assets/images/avatars/member-riya.jpg");
 const ARJUN_AVATAR = require("../assets/images/avatars/member-arjun.jpg");
 
+export const CURRENT_USER = {
+  id: "m-sonu",
+  name: "Sonu",
+  avatar: SONU_AVATAR,
+};
+
 export const TASK_CATEGORIES = [
   {
     id: "Shopping",
@@ -79,53 +85,64 @@ export const ITEM_CATEGORIES = [
 export const getItemCategoryMeta = (categoryId) =>
   ITEM_CATEGORIES.find((cat) => cat.id === categoryId) || ITEM_CATEGORIES[0];
 
-export const QUANTITY_TYPE_PRESETS = [
-  "1 pc",
-  "12pk",
-  "1 loaf",
-  "Per lb",
-  "1 kg",
-  "1 L",
-  "32oz",
-  "1 pack",
+export const ITEM_UNIT_OPTIONS = [
+  "pcs",
+  "kg",
+  "g",
+  "L",
+  "ml",
+  "mtrs",
+  "pack",
+  "loaf",
+  "box",
 ];
+
+/**
+ * Formats separate quantity and unit fields into a display string.
+ */
+export const formatQuantityUnit = (quantity = "", unit = "") => {
+  const q = String(quantity || "").trim();
+  const u = String(unit || "").trim();
+  if (q && u) return `${q} ${u}`;
+  return q || u;
+};
 
 export const INITIAL_CATALOG_ITEMS = [
   {
     id: "cat-item-1",
     name: "Organic Large Eggs",
     category: "Dairy",
-    quantityType: "12pk",
+    unit: "pcs",
   },
   {
     id: "cat-item-2",
     name: "Whole Wheat Bread",
     category: "Bakery",
-    quantityType: "1 loaf",
+    unit: "loaf",
   },
   {
     id: "cat-item-3",
     name: "Honeycrisp Apples",
     category: "Produce",
-    quantityType: "Per lb",
+    unit: "kg",
   },
   {
     id: "cat-item-4",
     name: "Greek Yogurt",
     category: "Dairy",
-    quantityType: "32oz",
+    unit: "g",
   },
   {
     id: "cat-item-5",
     name: "Extra Virgin Olive Oil",
     category: "Pantry",
-    quantityType: "1 L",
+    unit: "L",
   },
   {
     id: "cat-item-6",
     name: "Frozen Mixed Berries",
     category: "Frozen",
-    quantityType: "1 pack",
+    unit: "pack",
   },
 ];
 
@@ -143,8 +160,6 @@ export const INITIAL_GROUPS = [
     members: [
       { id: "m-sonu", name: "Sonu", isAdmin: true, avatar: SONU_AVATAR },
     ],
-    masterItemsCount: 12,
-    masterPreviewEmojis: ["🥛", "🪥", "🔑"],
     shoppingLists: [
       {
         id: "personal-weekend-errands",
@@ -175,8 +190,6 @@ export const INITIAL_GROUPS = [
       { id: "m-riya", name: "Riya", isAdmin: false, avatar: RIYA_AVATAR },
       { id: "m-arjun", name: "Arjun", isAdmin: false, avatar: ARJUN_AVATAR },
     ],
-    masterItemsCount: 120,
-    masterPreviewEmojis: ["🥛", "🍎", "🥚"],
     shoppingLists: [
       {
         id: "weekly-shop-july-28",
@@ -218,8 +231,6 @@ export const INITIAL_GROUPS = [
         avatar: require("../assets/images/avatars/avatar-5.jpg"),
       },
     ],
-    masterItemsCount: 48,
-    masterPreviewEmojis: ["⛺", "🔦", "🥤"],
     shoppingLists: [
       {
         id: "trail-snacks-gear",
@@ -252,8 +263,6 @@ export const INITIAL_GROUPS = [
       },
       { id: "m-sonu", name: "Sonu", isAdmin: false, avatar: SONU_AVATAR },
     ],
-    masterItemsCount: 35,
-    masterPreviewEmojis: ["☕", "🍪", "🫖"],
     shoppingLists: [
       {
         id: "pantry-restock",
@@ -274,15 +283,52 @@ export const INITIAL_TASKS = [
     category: "Shopping",
     groupId: "home-groceries",
     status: "Active",
+    allowMemberAdd: true,
+    allowMemberDelete: true,
     createdBy: "Sonu",
     creatorAvatar: SONU_AVATAR,
     updatedAt: "2h ago",
     items: [
-      { id: "i-1", name: "Organic Milk", quantity: "2 L", completed: true },
-      { id: "i-2", name: "Whole Wheat Bread", quantity: "1 loaf", completed: true },
-      { id: "i-3", name: "Farm Eggs", quantity: "12 pcs", completed: false },
-      { id: "i-4", name: "Honeycrisp Apples", quantity: "1 kg", completed: false },
-      { id: "i-5", name: "Greek Yogurt", quantity: "2 cups", completed: false },
+      {
+        id: "i-1",
+        name: "Organic Milk",
+        quantity: "2",
+        unit: "L",
+        completed: true,
+        assignedTo: { id: "m-priya", name: "Priya", avatar: PRIYA_AVATAR },
+      },
+      {
+        id: "i-2",
+        name: "Whole Wheat Bread",
+        quantity: "1",
+        unit: "loaf",
+        completed: true,
+        assignedTo: { id: "m-sonu", name: "Sonu", avatar: SONU_AVATAR },
+      },
+      {
+        id: "i-3",
+        name: "Farm Eggs",
+        quantity: "12",
+        unit: "pcs",
+        completed: false,
+        assignedTo: { id: "m-riya", name: "Riya", avatar: RIYA_AVATAR },
+      },
+      {
+        id: "i-4",
+        name: "Honeycrisp Apples",
+        quantity: "1",
+        unit: "kg",
+        completed: false,
+        assignedTo: { id: "m-sonu", name: "Sonu", avatar: SONU_AVATAR },
+      },
+      {
+        id: "i-5",
+        name: "Greek Yogurt",
+        quantity: "2",
+        unit: "pack",
+        completed: false,
+        assignedTo: null,
+      },
     ],
   },
   {
@@ -291,15 +337,52 @@ export const INITIAL_TASKS = [
     category: "Packing",
     groupId: "camping-trip",
     status: "Active",
+    allowMemberAdd: true,
+    allowMemberDelete: false,
     createdBy: "Sonu",
     creatorAvatar: SONU_AVATAR,
     updatedAt: "1d ago",
     items: [
-      { id: "i-6", name: "Headlamp + Extra Batteries", quantity: "2 pcs", completed: true },
-      { id: "i-7", name: "2-Person Tent & Stakes", quantity: "1 set", completed: true },
-      { id: "i-8", name: "Electrolyte Hydration Packs", quantity: "6 sachets", completed: false },
-      { id: "i-9", name: "First Aid Kit", quantity: "1 kit", completed: false },
-      { id: "i-10", name: "Thermal Sleeping Bag", quantity: "2 pcs", completed: false },
+      {
+        id: "i-6",
+        name: "Headlamp + Extra Batteries",
+        quantity: "2",
+        unit: "pcs",
+        completed: true,
+        assignedTo: { id: "m-arjun", name: "Arjun", avatar: ARJUN_AVATAR },
+      },
+      {
+        id: "i-7",
+        name: "2-Person Tent & Stakes",
+        quantity: "1",
+        unit: "box",
+        completed: true,
+        assignedTo: { id: "m-sonu", name: "Sonu", avatar: SONU_AVATAR },
+      },
+      {
+        id: "i-8",
+        name: "Electrolyte Hydration Packs",
+        quantity: "6",
+        unit: "pack",
+        completed: false,
+        assignedTo: { id: "m-priya", name: "Priya", avatar: PRIYA_AVATAR },
+      },
+      {
+        id: "i-9",
+        name: "First Aid Kit",
+        quantity: "1",
+        unit: "box",
+        completed: false,
+        assignedTo: { id: "m-sonu", name: "Sonu", avatar: SONU_AVATAR },
+      },
+      {
+        id: "i-10",
+        name: "Thermal Sleeping Bag",
+        quantity: "2",
+        unit: "pcs",
+        completed: false,
+        assignedTo: null,
+      },
     ],
   },
   {
@@ -308,13 +391,15 @@ export const INITIAL_TASKS = [
     category: "Memo",
     groupId: "personal",
     status: "Active",
+    allowMemberAdd: true,
+    allowMemberDelete: true,
     createdBy: "Sonu",
     creatorAvatar: SONU_AVATAR,
     updatedAt: "Just now",
     items: [
-      { id: "i-11", name: "Pay internet & electricity bill", quantity: "", completed: true },
-      { id: "i-12", name: "Pick up dry cleaning before 6 PM", quantity: "", completed: false },
-      { id: "i-13", name: "Drop off library books", quantity: "2 books", completed: false },
+      { id: "i-11", name: "Pay internet & electricity bill", quantity: "", unit: "", completed: true, assignedTo: null },
+      { id: "i-12", name: "Pick up dry cleaning before 6 PM", quantity: "", unit: "", completed: false, assignedTo: null },
+      { id: "i-13", name: "Drop off library books", quantity: "2", unit: "pcs", completed: false, assignedTo: null },
     ],
   },
   {
@@ -323,13 +408,40 @@ export const INITIAL_TASKS = [
     category: "Shopping",
     groupId: "office-pantry",
     status: "Active",
+    allowMemberAdd: true,
+    allowMemberDelete: false,
     createdBy: "Ananya",
     creatorAvatar: require("../assets/images/avatars/avatar-7.jpg"),
     updatedAt: "5h ago",
     items: [
-      { id: "i-14", name: "Filter Coffee Beans", quantity: "1 kg", completed: false },
-      { id: "i-15", name: "Oat Milk Cartons", quantity: "4 packs", completed: true },
-      { id: "i-16", name: "Digestive Biscuits", quantity: "6 packs", completed: false },
+      {
+        id: "i-14",
+        name: "Filter Coffee Beans",
+        quantity: "1",
+        unit: "kg",
+        completed: false,
+        assignedTo: { id: "m-sonu", name: "Sonu", avatar: SONU_AVATAR },
+      },
+      {
+        id: "i-15",
+        name: "Oat Milk Cartons",
+        quantity: "4",
+        unit: "pack",
+        completed: true,
+        assignedTo: {
+          id: "m-ananya",
+          name: "Ananya",
+          avatar: require("../assets/images/avatars/avatar-7.jpg"),
+        },
+      },
+      {
+        id: "i-16",
+        name: "Digestive Biscuits",
+        quantity: "6",
+        unit: "pack",
+        completed: false,
+        assignedTo: { id: "m-sonu", name: "Sonu", avatar: SONU_AVATAR },
+      },
     ],
   },
   {
@@ -338,13 +450,53 @@ export const INITIAL_TASKS = [
     category: "Packing",
     groupId: "personal",
     status: "Active",
+    allowMemberAdd: true,
+    allowMemberDelete: true,
     createdBy: "Sonu",
     creatorAvatar: SONU_AVATAR,
     updatedAt: "3h ago",
     items: [
-      { id: "i-17", name: "Microfiber Towel", quantity: "1 pc", completed: true },
-      { id: "i-18", name: "Swim Goggles", quantity: "1 pc", completed: false },
-      { id: "i-19", name: "Protein Shaker", quantity: "1 pc", completed: false },
+      { id: "i-17", name: "Microfiber Towel", quantity: "1", unit: "pcs", completed: true },
+      { id: "i-18", name: "Swim Goggles", quantity: "1", unit: "pcs", completed: false },
+      { id: "i-19", name: "Protein Shaker", quantity: "1", unit: "pcs", completed: false },
+    ],
+  },
+];
+
+export const INITIAL_TEMPLATES = [
+  {
+    id: "tpl-weekly-essentials",
+    groupId: "home-groceries",
+    title: "Weekly Essentials",
+    category: "Shopping",
+    items: [
+      { id: "ti-1", name: "Organic Milk", quantity: "2", unit: "L" },
+      { id: "ti-2", name: "Whole Wheat Bread", quantity: "1", unit: "loaf" },
+      { id: "ti-3", name: "Farm Eggs", quantity: "12", unit: "pcs" },
+      { id: "ti-4", name: "Honeycrisp Apples", quantity: "1", unit: "kg" },
+    ],
+  },
+  {
+    id: "tpl-overnight-camp",
+    groupId: "camping-trip",
+    title: "Overnight Camp Checklist",
+    category: "Packing",
+    items: [
+      { id: "ti-5", name: "2-Person Tent & Stakes", quantity: "1", unit: "box" },
+      { id: "ti-6", name: "Headlamp + Extra Batteries", quantity: "2", unit: "pcs" },
+      { id: "ti-7", name: "First Aid Kit", quantity: "1", unit: "box" },
+      { id: "ti-8", name: "Thermal Sleeping Bag", quantity: "2", unit: "pcs" },
+    ],
+  },
+  {
+    id: "tpl-weekend-reset",
+    groupId: "personal",
+    title: "Weekend Reset",
+    category: "Memo",
+    items: [
+      { id: "ti-9", name: "Pay utility bills", quantity: "", unit: "" },
+      { id: "ti-10", name: "Water balcony plants", quantity: "", unit: "" },
+      { id: "ti-11", name: "Sort laundry", quantity: "", unit: "" },
     ],
   },
 ];
@@ -362,8 +514,6 @@ export const getGroupDetails = (id, fallback = {}) => {
     emoji: fallback.emoji || "🛒",
     name: fallback.name || "Group",
     members: [{ id: "m-sonu", name: "Sonu", isAdmin: true, avatar: DEFAULT_AVATAR }],
-    masterItemsCount: 0,
-    masterPreviewEmojis: ["🥛", "🍎", "🥚"],
     shoppingLists: [],
   };
 };

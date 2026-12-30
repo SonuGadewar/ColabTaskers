@@ -2,6 +2,7 @@ import {
   INITIAL_CATALOG_ITEMS,
   INITIAL_GROUPS,
   INITIAL_TASKS,
+  INITIAL_TEMPLATES,
 } from "@/constants/mockGroups";
 import { createContext, useContext, useState } from "react";
 
@@ -14,6 +15,7 @@ export const TasksProvider = ({ children }) => {
   const [groups, setGroups] = useState(INITIAL_GROUPS);
   const [tasks, setTasks] = useState(INITIAL_TASKS);
   const [catalogItems, setCatalogItems] = useState(INITIAL_CATALOG_ITEMS);
+  const [templates, setTemplates] = useState(INITIAL_TEMPLATES);
 
   const createGroup = ({ name, emoji }) => {
     const trimmed = name.trim();
@@ -35,21 +37,28 @@ export const TasksProvider = ({ children }) => {
           avatar: SONU_AVATAR || DEFAULT_AVATAR,
         },
       ],
-      masterItemsCount: 0,
-      masterPreviewEmojis: ["🥛", "🍎", "🥚"],
       shoppingLists: [],
     };
     setGroups((prev) => [newGroup, ...prev]);
     return newGroup;
   };
 
-  const createTask = ({ title, category = "Shopping", groupId = "personal", items = [] }) => {
+  const createTask = ({
+    title,
+    category = "Shopping",
+    groupId = "personal",
+    allowMemberAdd = true,
+    allowMemberDelete = true,
+    items = [],
+  }) => {
     const newTask = {
       id: `task-${Date.now()}`,
       title,
       category,
       groupId,
       status: "Active",
+      allowMemberAdd,
+      allowMemberDelete,
       createdBy: "Sonu",
       creatorAvatar: SONU_AVATAR,
       updatedAt: "Just now",
@@ -57,7 +66,9 @@ export const TasksProvider = ({ children }) => {
         id: `item-${Date.now()}-${idx}`,
         name: item.name,
         quantity: item.quantity || "",
+        unit: item.unit || "",
         completed: false,
+        assignedTo: item.assignedTo || null,
       })),
     };
     setTasks((prev) => [newTask, ...prev]);
@@ -79,12 +90,18 @@ export const TasksProvider = ({ children }) => {
     );
   };
 
-  const addTaskItem = (taskId, { name, quantity = "" }) => {
+  const addTaskItem = (
+    taskId,
+    { name, quantity = "", unit = "", assignedTo = null }
+  ) => {
     const trimmed = name.trim();
     if (!trimmed) return;
     setTasks((prev) =>
       prev.map((task) => {
         if (task.id !== taskId) return task;
+        const targetGroup = groups.find((grp) => grp.id === task.groupId);
+        const canAdd = targetGroup?.isAdmin || task.allowMemberAdd !== false;
+        if (!canAdd) return task;
         return {
           ...task,
           updatedAt: "Just now",
@@ -93,8 +110,10 @@ export const TasksProvider = ({ children }) => {
             {
               id: `item-${Date.now()}`,
               name: trimmed,
-              quantity: quantity.trim(),
+              quantity: String(quantity).trim(),
+              unit: String(unit).trim(),
               completed: false,
+              assignedTo,
             },
           ],
         };
@@ -106,10 +125,75 @@ export const TasksProvider = ({ children }) => {
     setTasks((prev) =>
       prev.map((task) => {
         if (task.id !== taskId) return task;
+        const targetGroup = groups.find((grp) => grp.id === task.groupId);
+        const canDelete =
+          targetGroup?.isAdmin || task.allowMemberDelete !== false;
+        if (!canDelete) return task;
         return {
           ...task,
           updatedAt: "Just now",
           items: task.items.filter((item) => item.id !== itemId),
+        };
+      })
+    );
+  };
+
+  const updateTaskItem = (
+    taskId,
+    itemId,
+    { name, quantity, unit, assignedTo }
+  ) => {
+    const trimmed = name?.trim();
+    if (!trimmed) return;
+    setTasks((prev) =>
+      prev.map((task) => {
+        if (task.id !== taskId) return task;
+        const targetGroup = groups.find((grp) => grp.id === task.groupId);
+        const isGroupAdmin = targetGroup?.isAdmin ?? true;
+        if (!isGroupAdmin) return task;
+        return {
+          ...task,
+          updatedAt: "Just now",
+          items: task.items.map((item) =>
+            item.id === itemId
+              ? {
+                  ...item,
+                  name: trimmed,
+                  quantity:
+                    typeof quantity === "string"
+                      ? quantity.trim()
+                      : item.quantity,
+                  unit:
+                    typeof unit === "string"
+                      ? unit.trim()
+                      : item.unit || "",
+                  assignedTo:
+                    assignedTo !== undefined ? assignedTo : item.assignedTo,
+                }
+              : item
+          ),
+        };
+      })
+    );
+  };
+
+  const updateTaskPermissions = (
+    taskId,
+    { allowMemberAdd, allowMemberDelete }
+  ) => {
+    setTasks((prev) =>
+      prev.map((task) => {
+        if (task.id !== taskId) return task;
+        return {
+          ...task,
+          allowMemberAdd:
+            typeof allowMemberAdd === "boolean"
+              ? allowMemberAdd
+              : task.allowMemberAdd,
+          allowMemberDelete:
+            typeof allowMemberDelete === "boolean"
+              ? allowMemberDelete
+              : task.allowMemberDelete,
         };
       })
     );
@@ -128,20 +212,20 @@ export const TasksProvider = ({ children }) => {
     );
   };
 
-  const addCatalogItem = ({ name, category, quantityType }) => {
+  const addCatalogItem = ({ name, category, unit }) => {
     const trimmedName = name.trim();
     if (!trimmedName) return null;
     const newItem = {
       id: `cat-item-${Date.now()}`,
       name: trimmedName,
       category: category || "Pantry",
-      quantityType: quantityType?.trim() || "1 pc",
+      unit: unit || "pcs",
     };
     setCatalogItems((prev) => [newItem, ...prev]);
     return newItem;
   };
 
-  const updateCatalogItem = (itemId, { name, category, quantityType }) => {
+  const updateCatalogItem = (itemId, { name, category, unit }) => {
     const trimmedName = name.trim();
     if (!trimmedName) return;
     setCatalogItems((prev) =>
@@ -151,7 +235,7 @@ export const TasksProvider = ({ children }) => {
               ...item,
               name: trimmedName,
               category: category || item.category,
-              quantityType: quantityType?.trim() || "1 pc",
+              unit: unit || item.unit || "pcs",
             }
           : item
       )
@@ -162,21 +246,72 @@ export const TasksProvider = ({ children }) => {
     setCatalogItems((prev) => prev.filter((item) => item.id !== itemId));
   };
 
+  const createTemplate = ({
+    groupId,
+    title,
+    category = "Shopping",
+    items = [],
+  }) => {
+    const trimmed = title.trim();
+    if (!trimmed) return null;
+    const newTemplate = {
+      id: `tpl-${Date.now()}`,
+      groupId,
+      title: trimmed,
+      category,
+      items: items.map((item, idx) => ({
+        id: `ti-${Date.now()}-${idx}`,
+        name: item.name,
+        quantity: item.quantity || "",
+        unit: item.unit || "",
+      })),
+    };
+    setTemplates((prev) => [newTemplate, ...prev]);
+    return newTemplate;
+  };
+
+  const updateTemplate = (templateId, { title, category, items }) => {
+    const trimmed = title.trim();
+    if (!trimmed) return;
+    setTemplates((prev) =>
+      prev.map((tpl) =>
+        tpl.id === templateId
+          ? {
+              ...tpl,
+              title: trimmed,
+              category: category || tpl.category,
+              items: Array.isArray(items) ? items : tpl.items,
+            }
+          : tpl
+      )
+    );
+  };
+
+  const deleteTemplate = (templateId) => {
+    setTemplates((prev) => prev.filter((tpl) => tpl.id !== templateId));
+  };
+
   return (
     <TasksContext.Provider
       value={{
         groups,
         tasks,
         catalogItems,
+        templates,
         createGroup,
         createTask,
         toggleTaskItem,
         addTaskItem,
+        updateTaskItem,
         removeTaskItem,
+        updateTaskPermissions,
         toggleTaskStatus,
         addCatalogItem,
         updateCatalogItem,
         deleteCatalogItem,
+        createTemplate,
+        updateTemplate,
+        deleteTemplate,
       }}
     >
       {children}

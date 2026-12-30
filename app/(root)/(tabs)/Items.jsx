@@ -40,7 +40,7 @@ const Items = () => {
         !query ||
         item.name.toLowerCase().includes(query) ||
         item.category.toLowerCase().includes(query) ||
-        item.quantityType.toLowerCase().includes(query);
+        (item.unit || "").toLowerCase().includes(query);
       return matchesCategory && matchesQuery;
     });
   }, [catalogItems, selectedCategory, searchQuery]);

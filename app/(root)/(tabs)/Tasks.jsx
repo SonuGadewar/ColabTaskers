@@ -15,7 +15,7 @@ const FILTER_OPTIONS = [
 ];
 
 const Tasks = () => {
-  const { groups, tasks, createTask } = useTasks();
+  const { groups, tasks, templates, createTask } = useTasks();
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [isNewTaskOpen, setIsNewTaskOpen] = useState(false);
 
@@ -54,8 +54,22 @@ const Tasks = () => {
     });
   };
 
-  const handleCreateTask = ({ title, category, groupId }) => {
-    const created = createTask({ title, category, groupId });
+  const handleCreateTask = ({
+    title,
+    category,
+    groupId,
+    allowMemberAdd,
+    allowMemberDelete,
+    items,
+  }) => {
+    const created = createTask({
+      title,
+      category,
+      groupId,
+      allowMemberAdd,
+      allowMemberDelete,
+      items,
+    });
     setSelectedCategory("All");
     handleOpenTask(created);
   };
@@ -187,6 +201,7 @@ const Tasks = () => {
       <NewTaskModal
         visible={isNewTaskOpen}
         groups={groups}
+        templates={templates}
         defaultCategory={
           selectedCategory === "All" ? "Shopping" : selectedCategory
         }
