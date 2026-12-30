@@ -8,7 +8,7 @@ const ShoppingListsSection = ({ lists = [], onNewListPress, onListPress }) => {
   return (
     <View style={styles.section}>
       <View style={styles.headerRow}>
-        <Text style={styles.sectionTitle}>Shopping Lists</Text>
+        <Text style={styles.sectionTitle}>Tasks List</Text>
         <Pressable
           onPress={onNewListPress}
           style={({ pressed }) => [
@@ -16,17 +16,17 @@ const ShoppingListsSection = ({ lists = [], onNewListPress, onListPress }) => {
             pressed && styles.buttonPressed,
           ]}
           accessibilityRole="button"
-          accessibilityLabel="New shopping list"
+          accessibilityLabel="New task"
         >
           <Ionicons name="add" size={18} color={Colors.textInverse} />
-          <Text style={styles.newListText}>New List</Text>
+          <Text style={styles.newListText}>New Task</Text>
         </Pressable>
       </View>
 
       {lists.length === 0 ? (
         <View style={styles.emptyCard}>
           <Text style={styles.emptyText}>
-            No shopping lists yet. Tap New List to start one.
+            No tasks yet. Tap New Task to start one.
           </Text>
         </View>
       ) : (

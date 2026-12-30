@@ -18,30 +18,36 @@ const NewTaskModal = ({
   visible,
   groups = [],
   defaultCategory = "Shopping",
+  fixedGroupId = null,
   onClose,
   onCreate,
 }) => {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState(defaultCategory);
-  const [groupId, setGroupId] = useState("personal");
+  const [groupId, setGroupId] = useState(fixedGroupId || "personal");
 
   useEffect(() => {
     if (visible) {
       setCategory(defaultCategory);
+      setGroupId(fixedGroupId || "personal");
     }
-  }, [visible, defaultCategory]);
+  }, [visible, defaultCategory, fixedGroupId]);
 
   const resetAndClose = () => {
     setTitle("");
     setCategory(defaultCategory);
-    setGroupId("personal");
+    setGroupId(fixedGroupId || "personal");
     onClose();
   };
 
   const handleSubmit = () => {
     const trimmed = title.trim();
     if (!trimmed) return;
-    onCreate({ title: trimmed, category, groupId });
+    onCreate({
+      title: trimmed,
+      category,
+      groupId: fixedGroupId || groupId,
+    });
     resetAndClose();
   };
 
@@ -109,35 +115,39 @@ const NewTaskModal = ({
             })}
           </View>
 
-          <Text style={styles.fieldLabel}>Group</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.groupChipsScroll}
-          >
-            {groups.map((grp) => {
-              const isSelected = groupId === grp.id;
-              return (
-                <Pressable
-                  key={grp.id}
-                  onPress={() => setGroupId(grp.id)}
-                  style={[
-                    styles.groupChip,
-                    isSelected && styles.groupChipSelected,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.groupChipText,
-                      isSelected && styles.groupChipTextSelected,
-                    ]}
-                  >
-                    {grp.emoji} {grp.name}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+          {!fixedGroupId && (
+            <>
+              <Text style={styles.fieldLabel}>Group</Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.groupChipsScroll}
+              >
+                {groups.map((grp) => {
+                  const isSelected = groupId === grp.id;
+                  return (
+                    <Pressable
+                      key={grp.id}
+                      onPress={() => setGroupId(grp.id)}
+                      style={[
+                        styles.groupChip,
+                        isSelected && styles.groupChipSelected,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.groupChipText,
+                          isSelected && styles.groupChipTextSelected,
+                        ]}
+                      >
+                        {grp.emoji} {grp.name}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </>
+          )}
 
           <View style={styles.actions}>
             <Pressable onPress={resetAndClose} style={styles.cancelBtn}>

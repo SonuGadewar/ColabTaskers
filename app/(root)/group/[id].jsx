@@ -1,7 +1,7 @@
 import MasterItemsSection from "@/app/components/group/MasterItemsSection";
 import MembersSection from "@/app/components/group/MembersSection";
-import NewListModal from "@/app/components/group/NewListModal";
 import ShoppingListsSection from "@/app/components/group/ShoppingListsSection";
+import NewTaskModal from "@/app/components/tasks/NewTaskModal";
 import { Colors, Fonts } from "@/constants/GlobalColors";
 import { getGroupDetails } from "@/constants/mockGroups";
 import { useTasks } from "@/context/TasksContext";
@@ -72,11 +72,11 @@ const GroupDetailScreen = () => {
     ]);
   };
 
-  const handleCreateList = (title) => {
+  const handleCreateTask = ({ title, category, groupId: targetGroupId }) => {
     createTask({
       title,
-      category: "Shopping",
-      groupId: group.id,
+      category,
+      groupId: targetGroupId || group.id,
     });
   };
 
@@ -152,10 +152,11 @@ const GroupDetailScreen = () => {
         />
       </ScrollView>
 
-      <NewListModal
+      <NewTaskModal
         visible={isNewListOpen}
+        fixedGroupId={group.id}
         onClose={() => setIsNewListOpen(false)}
-        onCreate={handleCreateList}
+        onCreate={handleCreateTask}
       />
     </SafeAreaView>
   );
