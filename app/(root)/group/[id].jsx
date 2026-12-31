@@ -11,6 +11,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -32,6 +33,7 @@ const GroupDetailScreen = () => {
     tasks,
     catalogItems,
     templates,
+    leaveGroup,
     createTask,
     createTemplate,
     updateTemplate,
@@ -52,6 +54,9 @@ const GroupDetailScreen = () => {
   const [initialTemplateId, setInitialTemplateId] = useState(null);
   const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const canLeaveGroup = !group.isAdmin && !group.isDefault;
 
   const groupTemplates = useMemo(
     () => templates.filter((tpl) => tpl.groupId === group.id),
@@ -117,6 +122,35 @@ const GroupDetailScreen = () => {
     }
   };
 
+  const handleLeaveGroup = () => {
+    setIsMenuOpen(false);
+    if (!canLeaveGroup) {
+      Alert.alert(
+        "Cannot Leave Group",
+        "Group admins cannot leave the group."
+      );
+      return;
+    }
+
+    Alert.alert(
+      "Leave Group",
+      `Are you sure you want to leave "${group.name}"?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Leave",
+          style: "destructive",
+          onPress: () => {
+            const left = leaveGroup(group.id);
+            if (left) {
+              router.back();
+            }
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <SafeAreaView style={styles.screenWrap} edges={["top", "bottom"]}>
       {/* Top App Bar */}
@@ -139,9 +173,7 @@ const GroupDetailScreen = () => {
         </View>
 
         <Pressable
-          onPress={() =>
-            Alert.alert(group.name, "Group options coming soon.")
-          }
+          onPress={() => setIsMenuOpen(true)}
           style={({ pressed }) => [
             styles.iconButton,
             pressed && styles.iconButtonPressed,
@@ -220,6 +252,59 @@ const GroupDetailScreen = () => {
         onSave={handleSaveTemplate}
         onDelete={deleteTemplate}
       />
+
+      <Modal
+        visible={isMenuOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsMenuOpen(false)}
+      >
+        <Pressable
+          style={styles.menuBackdrop}
+          onPress={() => setIsMenuOpen(false)}
+        >
+          <View style={styles.menuCard}>
+            <Text style={styles.menuHeader} numberOfLines={1}>
+              {group.emoji} {group.name}
+            </Text>
+
+            <Pressable
+              onPress={handleLeaveGroup}
+              style={({ pressed }) => [
+                styles.menuItem,
+                !canLeaveGroup && styles.menuItemDisabled,
+                pressed && canLeaveGroup && styles.menuItemPressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !canLeaveGroup }}
+              accessibilityLabel="Leave group"
+            >
+              <Ionicons
+                name="exit-outline"
+                size={18}
+                color={canLeaveGroup ? Colors.danger : Colors.textMuted}
+              />
+              <View style={styles.menuItemTextBlock}>
+                <Text
+                  style={[
+                    styles.menuItemText,
+                    canLeaveGroup
+                      ? styles.menuItemTextDanger
+                      : styles.menuItemTextDisabled,
+                  ]}
+                >
+                  Leave Group
+                </Text>
+                {!canLeaveGroup && (
+                  <Text style={styles.menuItemHint}>
+                    Admins cannot leave this group
+                  </Text>
+                )}
+              </View>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Modal>
     </SafeAreaView>
   );
 };
@@ -264,5 +349,63 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: 32,
+  },
+  menuBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(11, 28, 48, 0.25)",
+    justifyContent: "flex-start",
+    alignItems: "flex-end",
+    paddingTop: 64,
+    paddingRight: 16,
+  },
+  menuCard: {
+    width: 230,
+    backgroundColor: Colors.surface,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: Colors.cardBorder,
+    paddingVertical: 8,
+    boxShadow: Colors.fabShadow,
+    elevation: 6,
+  },
+  menuHeader: {
+    fontSize: Fonts.size.xs,
+    fontWeight: Fonts.weight.semibold,
+    color: Colors.textMuted,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  menuItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+  },
+  menuItemPressed: {
+    backgroundColor: "rgba(255, 0, 0, 0.06)",
+  },
+  menuItemDisabled: {
+    opacity: 0.7,
+  },
+  menuItemTextBlock: {
+    flex: 1,
+  },
+  menuItemText: {
+    fontSize: Fonts.size.sm,
+    fontWeight: Fonts.weight.semibold,
+  },
+  menuItemTextDanger: {
+    color: Colors.danger,
+  },
+  menuItemTextDisabled: {
+    color: Colors.textMuted,
+  },
+  menuItemHint: {
+    fontSize: 11,
+    color: Colors.textMuted,
+    marginTop: 2,
   },
 });
