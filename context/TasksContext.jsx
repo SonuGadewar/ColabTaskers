@@ -184,6 +184,9 @@ export const TasksProvider = ({ children }) => {
     setTasks((prev) =>
       prev.map((task) => {
         if (task.id !== taskId) return task;
+        const targetGroup = groups.find((grp) => grp.id === task.groupId);
+        const isGroupAdmin = targetGroup?.isAdmin ?? true;
+        if (!isGroupAdmin) return task;
         return {
           ...task,
           allowMemberAdd:
@@ -203,6 +206,9 @@ export const TasksProvider = ({ children }) => {
     setTasks((prev) =>
       prev.map((task) => {
         if (task.id !== taskId) return task;
+        const targetGroup = groups.find((grp) => grp.id === task.groupId);
+        const isGroupAdmin = targetGroup?.isAdmin ?? true;
+        if (!isGroupAdmin) return task;
         return {
           ...task,
           updatedAt: "Just now",

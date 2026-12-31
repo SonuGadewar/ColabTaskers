@@ -144,6 +144,7 @@ const TaskDetailScreen = () => {
   };
 
   const handleToggleCompleteTask = () => {
+    if (!isAdmin) return;
     toggleTaskStatus(task.id);
     if (!isCompleted) {
       router.back();
@@ -170,29 +171,37 @@ const TaskDetailScreen = () => {
           </Text>
         </View>
 
-        <Pressable
-          onPress={handleToggleCompleteTask}
-          style={({ pressed }) => [
-            styles.statusBtn,
-            isCompleted && styles.statusBtnReopen,
-            pressed && styles.pressed,
-          ]}
-          accessibilityRole="button"
-        >
-          <Ionicons
-            name={isCompleted ? "refresh-outline" : "checkmark-circle-outline"}
-            size={16}
-            color={isCompleted ? Colors.primary : Colors.textInverse}
-          />
-          <Text
-            style={[
-              styles.statusBtnText,
-              isCompleted && styles.statusBtnTextReopen,
+        {isAdmin ? (
+          <Pressable
+            onPress={handleToggleCompleteTask}
+            style={({ pressed }) => [
+              styles.statusBtn,
+              isCompleted && styles.statusBtnReopen,
+              pressed && styles.pressed,
             ]}
+            accessibilityRole="button"
           >
-            {isCompleted ? "Reopen" : "Complete"}
-          </Text>
-        </Pressable>
+            <Ionicons
+              name={
+                isCompleted ? "refresh-outline" : "checkmark-circle-outline"
+              }
+              size={16}
+              color={isCompleted ? Colors.primary : Colors.textInverse}
+            />
+            <Text
+              style={[
+                styles.statusBtnText,
+                isCompleted && styles.statusBtnTextReopen,
+              ]}
+            >
+              {isCompleted ? "Reopen" : "Complete"}
+            </Text>
+          </Pressable>
+        ) : (
+          <View style={styles.readOnlyStatusBadge}>
+            <Text style={styles.readOnlyStatusText}>{task.status}</Text>
+          </View>
+        )}
       </View>
 
       <KeyboardAvoidingView
@@ -690,6 +699,17 @@ const styles = StyleSheet.create({
   },
   statusBtnTextReopen: {
     color: Colors.primary,
+  },
+  readOnlyStatusBadge: {
+    backgroundColor: Colors.badgeBackground,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 9999,
+  },
+  readOnlyStatusText: {
+    fontSize: Fonts.size.xs,
+    fontWeight: Fonts.weight.semibold,
+    color: Colors.badgeText,
   },
   scrollContent: {
     padding: 16,
