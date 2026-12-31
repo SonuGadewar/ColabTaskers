@@ -2,11 +2,11 @@ import ItemSuggestionsList from "@/app/components/items/ItemSuggestionsList";
 import EditTaskItemModal from "@/app/components/tasks/EditTaskItemModal";
 import { Colors, Fonts } from "@/constants/GlobalColors";
 import {
-  CURRENT_USER,
   formatQuantityUnit,
   getCategoryMeta,
   ITEM_UNIT_OPTIONS,
-} from "@/constants/mockGroups";
+} from "@/constants/AppConstants";
+import { CURRENT_USER } from "@/constants/mockGroups";
 import { useTasks } from "@/context/TasksContext";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";

@@ -1,7 +1,7 @@
 import ItemCard from "@/app/components/items/ItemCard";
 import ItemFormModal from "@/app/components/items/ItemFormModal";
 import { Colors, Fonts } from "@/constants/GlobalColors";
-import { ITEM_CATEGORIES } from "@/constants/mockGroups";
+import { ITEM_CATEGORIES } from "@/constants/AppConstants";
 import { useTasks } from "@/context/TasksContext";
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";

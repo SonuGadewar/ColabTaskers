@@ -1,7 +1,7 @@
 import NewTaskModal from "@/app/components/tasks/NewTaskModal";
 import TaskCard from "@/app/components/tasks/TaskCard";
 import { Colors, Fonts } from "@/constants/GlobalColors";
-import { TASK_CATEGORIES } from "@/constants/mockGroups";
+import { TASK_CATEGORIES } from "@/constants/AppConstants";
 import { useTasks } from "@/context/TasksContext";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";

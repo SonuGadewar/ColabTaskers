@@ -1,5 +1,5 @@
 import { Colors, Fonts } from "@/constants/GlobalColors";
-import { TASK_CATEGORIES } from "@/constants/mockGroups";
+import { TASK_CATEGORIES } from "@/constants/AppConstants";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import {

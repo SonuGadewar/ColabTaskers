@@ -5,7 +5,7 @@ import {
   getCategoryMeta,
   ITEM_UNIT_OPTIONS,
   TASK_CATEGORIES,
-} from "@/constants/mockGroups";
+} from "@/constants/AppConstants";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import {

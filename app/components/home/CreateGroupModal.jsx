@@ -1,5 +1,5 @@
 import { Colors, Fonts } from "@/constants/GlobalColors";
-import { GROUP_EMOJI_OPTIONS } from "@/constants/mockGroups";
+import { GROUP_EMOJI_OPTIONS } from "@/constants/AppConstants";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,

@@ -1,5 +1,6 @@
 import { Colors, Fonts } from "@/constants/GlobalColors";
-import { CURRENT_USER, ITEM_UNIT_OPTIONS } from "@/constants/mockGroups";
+import { ITEM_UNIT_OPTIONS } from "@/constants/AppConstants";
+import { CURRENT_USER } from "@/constants/mockGroups";
 import { useEffect, useState } from "react";
 import {
   Image,

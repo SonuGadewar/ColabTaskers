@@ -1,5 +1,5 @@
 import { Colors, Fonts } from "@/constants/GlobalColors";
-import { getCategoryMeta } from "@/constants/mockGroups";
+import { getCategoryMeta } from "@/constants/AppConstants";
 import { Ionicons } from "@expo/vector-icons";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
