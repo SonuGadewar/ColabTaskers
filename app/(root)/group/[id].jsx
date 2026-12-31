@@ -34,6 +34,7 @@ const GroupDetailScreen = () => {
     catalogItems,
     templates,
     leaveGroup,
+    deleteGroup,
     createTask,
     createTemplate,
     updateTemplate,
@@ -57,6 +58,7 @@ const GroupDetailScreen = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const canLeaveGroup = !group.isAdmin && !group.isDefault;
+  const canDeleteGroup = Boolean(group.isAdmin && !group.isDefault);
 
   const groupTemplates = useMemo(
     () => templates.filter((tpl) => tpl.groupId === group.id),
@@ -143,6 +145,37 @@ const GroupDetailScreen = () => {
           onPress: () => {
             const left = leaveGroup(group.id);
             if (left) {
+              router.back();
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const handleDeleteGroup = () => {
+    setIsMenuOpen(false);
+    if (!canDeleteGroup) {
+      Alert.alert(
+        "Cannot Delete Group",
+        group.isDefault
+          ? "The default Personal group cannot be deleted."
+          : "Only group admins can delete this group."
+      );
+      return;
+    }
+
+    Alert.alert(
+      "Delete Group",
+      `Delete "${group.name}" and all its tasks and templates? This cannot be undone.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () => {
+            const deleted = deleteGroup(group.id);
+            if (deleted) {
               router.back();
             }
           },
@@ -267,6 +300,43 @@ const GroupDetailScreen = () => {
             <Text style={styles.menuHeader} numberOfLines={1}>
               {group.emoji} {group.name}
             </Text>
+
+            {group.isAdmin && (
+              <Pressable
+                onPress={handleDeleteGroup}
+                style={({ pressed }) => [
+                  styles.menuItem,
+                  !canDeleteGroup && styles.menuItemDisabled,
+                  pressed && canDeleteGroup && styles.menuItemPressed,
+                ]}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: !canDeleteGroup }}
+                accessibilityLabel="Delete group"
+              >
+                <Ionicons
+                  name="trash-outline"
+                  size={18}
+                  color={canDeleteGroup ? Colors.danger : Colors.textMuted}
+                />
+                <View style={styles.menuItemTextBlock}>
+                  <Text
+                    style={[
+                      styles.menuItemText,
+                      canDeleteGroup
+                        ? styles.menuItemTextDanger
+                        : styles.menuItemTextDisabled,
+                    ]}
+                  >
+                    Delete Group
+                  </Text>
+                  {!canDeleteGroup && (
+                    <Text style={styles.menuItemHint}>
+                      Default group cannot be deleted
+                    </Text>
+                  )}
+                </View>
+              </Pressable>
+            )}
 
             <Pressable
               onPress={handleLeaveGroup}

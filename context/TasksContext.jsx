@@ -53,6 +53,17 @@ export const TasksProvider = ({ children }) => {
     return true;
   };
 
+  const deleteGroup = (groupId) => {
+    const target = groups.find((grp) => grp.id === groupId);
+    if (!target || !target.isAdmin || target.isDefault) {
+      return false;
+    }
+    setGroups((prev) => prev.filter((grp) => grp.id !== groupId));
+    setTasks((prev) => prev.filter((task) => task.groupId !== groupId));
+    setTemplates((prev) => prev.filter((tpl) => tpl.groupId !== groupId));
+    return true;
+  };
+
   const createTask = ({
     title,
     category = "Shopping",
@@ -316,6 +327,7 @@ export const TasksProvider = ({ children }) => {
         templates,
         createGroup,
         leaveGroup,
+        deleteGroup,
         createTask,
         toggleTaskItem,
         addTaskItem,
