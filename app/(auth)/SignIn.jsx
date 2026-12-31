@@ -1,220 +1,356 @@
 import { Colors, Fonts } from "@/constants/GlobalColors";
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const SignIn = () => {
-
-  const [formdataState, setFormdataState] = useState({
-    email: "",
-    password: ""
-  })
-
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [focusedField, setFocusedField] = useState(null);
 
   const handleLogin = () => {
-    try{
-      console.log('login')
-      console.log(formdataState)
+    router.replace("/(root)/(tabs)/Home");
+  };
 
-    //   if((formdataState.email === "a") && (formdataState.password=== "a")){
-    //     console.log("Login Successfull")
-    //     router.replace("/(root)/(tabs)/Home")
-    //   }else{
-    //     // alert("Invalid Email or Password")
-    //     Alert.alert(
-    //   "Invalid Email or Password",
-    //   "",
-    //   [{ text: "OK", onPress: () => console.log("OK Pressed") }]
-    // );
-    //   }
-
-     router.replace("/(root)/(tabs)/Home")
-      
-
-    }catch(err){
-      console.error("[-] Error in handleLogin: Error: ", err)
-    }
-  }
   return (
-    <SafeAreaView style={{ flex: 1, 
-    // justifyContent: 'center', 
-    // alignItems: 'center' 
-    backgroundColor: Colors.background
-    }} >
-      <>
-      {/* logo   */}
-      <View style={styles.imgWrap}>
-        <Image source={require('../../assets/images/colaboration.png')}  resizeMode='contain'  style={styles.img}/>
-      </View>
-      {/* main title */}
-      <View style={styles.appTitleWrap}>
-        <Text style={styles.appTitle}>Colab Taskers</Text>
-        <Text style={styles.appTitleSub}>Task Collaboration Made Easy</Text>
-      </View>
-
-      {/* form  */}
-      <View style={styles.formWrap}>
-        {/* email input */}
-        
-        <View style={styles.formTiles}>
-          <Text style={styles.formTitle}>Email : </Text>
-          <TextInput 
-           style={styles.formInput}
-           elevation={1}
-           placeholder="name@example.com"
-           placeholderTextColor={Colors.textMuted}
-           keyboardType="email-address"
-           autoCapitalize="none"
-           autoCorrect={false}
-           value={formdataState.email}
-           onChangeText={(text) => setFormdataState({...formdataState, email: text})}
-           
-         />
-        </View>
-         
-         
-
-        {/* password input */}
-         <View style={styles.formTiles}>
-          <Text style={styles.formTitle}>Password : </Text>
-          <TextInput 
-           style={styles.formInput}
-           elevation={1}
-           placeholder="*******"
-           placeholderTextColor={Colors.textMuted}
-           keyboardType="default"
-           autoCapitalize="none"
-           autoCorrect={false}
-           secureTextEntry={true}
-           textContentType="password"
-           autoComplete="password"  
-           value={formdataState.password}
-           onChangeText={(text) => setFormdataState({...formdataState, password: text})}
-           
-         />
-        </View>
-
-
-        {/* login btn  */}
-       
-
-        <TouchableOpacity
-        style={styles.loginBtn}
-        onPress={()=>{handleLogin()}}
+    <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={styles.flexOne}
+      >
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
         >
-          <Text style={styles.loginBtnText}>Login</Text>
-          
-        </TouchableOpacity>
+          {/* Brand Header */}
+          <View style={styles.brandSection}>
+            <View style={styles.logoTile}>
+              <Image
+                source={require("../../assets/images/colaboration.png")}
+                resizeMode="contain"
+                style={styles.logoImg}
+              />
+            </View>
+            <Text style={styles.appTitle}>Colab Taskers</Text>
+            <Text style={styles.appSubtitle}>
+              Task collaboration made effortless
+            </Text>
+          </View>
 
+          {/* Sign In Card */}
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Welcome back</Text>
+            <Text style={styles.cardSubtitle}>
+              Sign in to manage your groups, tasks, and checklists.
+            </Text>
 
-        <View style={styles.signUpWrap}>
-          <Text>
-            Don't have an account? 
-          </Text>
-          <TouchableOpacity onPress={()=>{router.replace("/(auth)/SignUp")}}
-          >
-            <Text style={styles.signUpBtn}>Sign Up</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </>
+            {/* Email */}
+            <View style={styles.fieldGroup}>
+              <Text style={styles.fieldLabel}>Email</Text>
+              <View
+                style={[
+                  styles.inputShell,
+                  focusedField === "email" && styles.inputShellFocused,
+                ]}
+              >
+                <Ionicons
+                  name="mail-outline"
+                  size={18}
+                  color={
+                    focusedField === "email"
+                      ? Colors.primary
+                      : Colors.textMuted
+                  }
+                />
+                <TextInput
+                  style={styles.input}
+                  placeholder="name@example.com"
+                  placeholderTextColor={Colors.textMuted}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="email"
+                  textContentType="emailAddress"
+                  value={email}
+                  onChangeText={setEmail}
+                  onFocus={() => setFocusedField("email")}
+                  onBlur={() => setFocusedField(null)}
+                  returnKeyType="next"
+                />
+              </View>
+            </View>
+
+            {/* Password */}
+            <View style={styles.fieldGroup}>
+              <View style={styles.passwordLabelRow}>
+                <Text style={styles.fieldLabel}>Password</Text>
+                <Pressable
+                  onPress={() =>
+                    Alert.alert(
+                      "Reset Password",
+                      "Password recovery will be available once auth is connected."
+                    )
+                  }
+                  hitSlop={8}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.forgotText}>Forgot password?</Text>
+                </Pressable>
+              </View>
+
+              <View
+                style={[
+                  styles.inputShell,
+                  focusedField === "password" && styles.inputShellFocused,
+                ]}
+              >
+                <Ionicons
+                  name="lock-closed-outline"
+                  size={18}
+                  color={
+                    focusedField === "password"
+                      ? Colors.primary
+                      : Colors.textMuted
+                  }
+                />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter your password"
+                  placeholderTextColor={Colors.textMuted}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  secureTextEntry={!showPassword}
+                  textContentType="password"
+                  autoComplete="password"
+                  value={password}
+                  onChangeText={setPassword}
+                  onFocus={() => setFocusedField("password")}
+                  onBlur={() => setFocusedField(null)}
+                  returnKeyType="done"
+                  onSubmitEditing={handleLogin}
+                />
+                <Pressable
+                  onPress={() => setShowPassword((prev) => !prev)}
+                  hitSlop={8}
+                  style={styles.eyeBtn}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    showPassword ? "Hide password" : "Show password"
+                  }
+                >
+                  <Ionicons
+                    name={showPassword ? "eye-off-outline" : "eye-outline"}
+                    size={19}
+                    color={Colors.textMuted}
+                  />
+                </Pressable>
+              </View>
+            </View>
+
+            {/* Primary Sign In Button */}
+            <Pressable
+              onPress={handleLogin}
+              style={({ pressed }) => [
+                styles.loginBtn,
+                pressed && styles.loginBtnPressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Sign In"
+            >
+              <Text style={styles.loginBtnText}>Sign In</Text>
+              <Ionicons
+                name="arrow-forward"
+                size={18}
+                color={Colors.textInverse}
+              />
+            </Pressable>
+          </View>
+
+          {/* Footer Link */}
+          <View style={styles.signUpRow}>
+            <Text style={styles.signUpPrompt}>
+              {"Don't have an account?"}
+            </Text>
+            <Pressable
+              onPress={() => router.replace("/(auth)/SignUp")}
+              hitSlop={8}
+              accessibilityRole="button"
+            >
+              <Text style={styles.signUpLink}>Sign Up</Text>
+            </Pressable>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
-    
-  )
-}
+  );
+};
 
-export default SignIn
+export default SignIn;
 
 const styles = StyleSheet.create({
-  imgWrap : {
-    // borderColor:"red",
-    // borderWidth:1,
-    height:200,
-    justifyContent: 'center',
-    alignItems: 'center',
-    // width:320
+  flexOne: {
+    flex: 1,
   },
-  img:{
-    height: 150,
-    width:150,
-    // borderColor:"red",
-    // borderWidth:1,
+  safeArea: {
+    flex: 1,
+    backgroundColor: Colors.background,
   },
-  appTitleWrap:{
-    justifyContent: 'center',
-    alignItems: 'center',
-    // borderColor:"red",
-    // borderWidth:1,
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 28,
   },
-  appTitle:{
-    fontSize: Fonts.size.xxl,
+  brandSection: {
+    alignItems: "center",
+    marginBottom: 26,
+  },
+  logoTile: {
+    width: 92,
+    height: 92,
+    borderRadius: 26,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.cardBorder,
+    alignItems: "center",
+    justifyContent: "center",
+    boxShadow: Colors.shadowCard,
+    elevation: 3,
+    marginBottom: 14,
+  },
+  logoImg: {
+    width: 64,
+    height: 64,
+  },
+  appTitle: {
+    fontSize: 28,
+    fontWeight: Fonts.weight.bold,
+    color: Colors.textPrimary,
+    letterSpacing: -0.4,
+  },
+  appSubtitle: {
+    fontSize: Fonts.size.sm,
+    color: Colors.textSecondary,
+    marginTop: 4,
+  },
+  card: {
+    width: "100%",
+    maxWidth: 420,
+    alignSelf: "center",
+    backgroundColor: Colors.surface,
+    borderRadius: 20,
+    padding: 22,
+    borderWidth: 1,
+    borderColor: Colors.cardBorder,
+    boxShadow: Colors.shadowCard,
+    elevation: 3,
+  },
+  cardTitle: {
+    fontSize: Fonts.size.xl,
     fontWeight: Fonts.weight.bold,
     color: Colors.textPrimary,
   },
-  appTitleSub:{
+  cardSubtitle: {
+    fontSize: Fonts.size.sm,
+    color: Colors.textSecondary,
+    marginTop: 4,
+    marginBottom: 20,
+    lineHeight: 20,
+  },
+  fieldGroup: {
+    marginBottom: 16,
+  },
+  fieldLabel: {
     fontSize: Fonts.size.xs,
-    fontWeight: Fonts.weight.regular,
-    color: Colors.textMuted,
-  },
-
-  formWrap:{
-    height:300,
-    // borderColor:"red",
-    // borderWidth:1,
-    paddingRight: 15,
-    paddingLeft: 15,
-    marginTop: 30,
-    
-
-  },
-  formTiles:{
-    marginBottom:20,
-  },
-
-  formTitle:{
-    fontSize: Fonts.size.base,
-    fontWeight: Fonts.weight.medium,
-    color: Colors.textPrimary,
-  },
-  formInput:{
-    // borderWidth:1,
-    // borderColor:'gray',
-    borderRadius:10,
-    padding:10,
-    marginTop:8,
-    color: Colors.textPrimary,
-    fontSize: Fonts.size.sm,
-    fontWeight: Fonts.weight.medium,
-    boxShadow: Colors.shadowInput,
-    backgroundColor: Colors.inputBackground,
-  },
-
-  loginBtn:{
-    // borderColor:"red",
-    // borderWidth:1,
-
-    height: 40,
-   
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius:10,
-    backgroundColor: Colors.primaryAuth,
-  },
-  loginBtnText:{
-    color: Colors.textInverse
-  },
-
-
-  signUpWrap:{
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 20,
-  },
-  signUpBtn:{
-    color: Colors.primaryAuth,
-    fontSize: Fonts.size.sm,
     fontWeight: Fonts.weight.semibold,
-  }
-})
+    color: Colors.textSecondary,
+    marginBottom: 7,
+  },
+  passwordLabelRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  forgotText: {
+    fontSize: Fonts.size.xs,
+    fontWeight: Fonts.weight.semibold,
+    color: Colors.primary,
+    marginBottom: 7,
+  },
+  inputShell: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: Colors.inputBackground,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+    paddingHorizontal: 14,
+    height: 48,
+  },
+  inputShellFocused: {
+    backgroundColor: Colors.surface,
+    borderColor: Colors.primary,
+  },
+  input: {
+    flex: 1,
+    fontSize: Fonts.size.base,
+    color: Colors.textPrimary,
+    height: "100%",
+  },
+  eyeBtn: {
+    padding: 4,
+  },
+  loginBtn: {
+    marginTop: 6,
+    height: 50,
+    borderRadius: 12,
+    backgroundColor: Colors.primary,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    boxShadow: Colors.shadowCard,
+    elevation: 3,
+  },
+  loginBtnPressed: {
+    transform: [{ scale: 0.985 }],
+    opacity: 0.94,
+  },
+  loginBtnText: {
+    fontSize: Fonts.size.base,
+    fontWeight: Fonts.weight.bold,
+    color: Colors.textInverse,
+  },
+  signUpRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 22,
+  },
+  signUpPrompt: {
+    fontSize: Fonts.size.sm,
+    color: Colors.textSecondary,
+  },
+  signUpLink: {
+    fontSize: Fonts.size.sm,
+    fontWeight: Fonts.weight.bold,
+    color: Colors.primary,
+  },
+});
