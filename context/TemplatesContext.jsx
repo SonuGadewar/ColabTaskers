@@ -1,20 +1,26 @@
 import { INITIAL_TEMPLATES } from "@/constants/mockGroups";
 import { useGroups } from "@/context/GroupsContext";
-import { createContext, useContext, useEffect, useState } from "react";
+import { usePersistedState } from "@/hooks/usePersistedState";
+import { createContext, useContext, useEffect } from "react";
 
 const TemplatesContext = createContext(null);
 
 export const TemplatesProvider = ({ children }) => {
-  const { groups } = useGroups();
-  const [templates, setTemplates] = useState(INITIAL_TEMPLATES);
+  const { groups, isHydrated: isGroupsHydrated } = useGroups();
+  const [templates, setTemplates, isHydrated] = usePersistedState(
+    "@colab/templates",
+    INITIAL_TEMPLATES
+  );
 
-  // Prune templates when a group is left or deleted.
+  // Prune templates when a group is left or deleted (only after both hydrate).
   useEffect(() => {
+    if (!isGroupsHydrated || !isHydrated) return;
     const activeGroupIds = new Set(groups.map((grp) => grp.id));
-    setTemplates((prev) =>
-      prev.filter((tpl) => activeGroupIds.has(tpl.groupId))
-    );
-  }, [groups]);
+    setTemplates((prev) => {
+      const next = prev.filter((tpl) => activeGroupIds.has(tpl.groupId));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [groups, isGroupsHydrated, isHydrated, setTemplates]);
 
   const createTemplate = ({
     groupId,
@@ -65,6 +71,7 @@ export const TemplatesProvider = ({ children }) => {
     <TemplatesContext.Provider
       value={{
         templates,
+        isHydrated,
         createTemplate,
         updateTemplate,
         deleteTemplate,

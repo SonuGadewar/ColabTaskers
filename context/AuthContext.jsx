@@ -1,49 +1,74 @@
 import { CURRENT_USER } from "@/constants/mockGroups";
-import { createContext, useContext, useState } from "react";
+import { usePersistedState } from "@/hooks/usePersistedState";
+import { createContext, useContext } from "react";
 
 const AuthContext = createContext(null);
 
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState({
+const INITIAL_AUTH_STATE = {
+  user: {
     id: CURRENT_USER.id,
     name: CURRENT_USER.name,
     email: "sonugadewar@gmail.com",
     avatar: CURRENT_USER.avatar,
-  });
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  },
+  isAuthenticated: false,
+};
+
+export const AuthProvider = ({ children }) => {
+  const [authState, setAuthState, isHydrated] = usePersistedState(
+    "@colab/auth",
+    INITIAL_AUTH_STATE
+  );
 
   const signIn = ({ email } = {}) => {
     const trimmedEmail = email?.trim();
-    if (trimmedEmail) {
-      setUser((prev) => ({ ...prev, email: trimmedEmail }));
-    }
-    setIsAuthenticated(true);
+    setAuthState((prev) => ({
+      ...prev,
+      user: {
+        ...prev.user,
+        email: trimmedEmail || prev.user.email,
+      },
+      isAuthenticated: true,
+    }));
   };
 
   const signUp = ({ name, email } = {}) => {
-    setUser((prev) => ({
+    setAuthState((prev) => ({
       ...prev,
-      name: name?.trim() || prev.name,
-      email: email?.trim() || prev.email,
+      user: {
+        ...prev.user,
+        name: name?.trim() || prev.user.name,
+        email: email?.trim() || prev.user.email,
+      },
+      isAuthenticated: true,
     }));
-    setIsAuthenticated(true);
   };
 
   const signOut = () => {
-    setIsAuthenticated(false);
+    setAuthState((prev) => ({
+      ...prev,
+      isAuthenticated: false,
+    }));
   };
 
   const updateUserProfile = ({ name }) => {
     const trimmed = name?.trim();
     if (!trimmed) return;
-    setUser((prev) => ({ ...prev, name: trimmed }));
+    setAuthState((prev) => ({
+      ...prev,
+      user: {
+        ...prev.user,
+        name: trimmed,
+      },
+    }));
   };
 
   return (
     <AuthContext.Provider
       value={{
-        user,
-        isAuthenticated,
+        user: authState.user,
+        isAuthenticated: authState.isAuthenticated,
+        isHydrated,
         signIn,
         signUp,
         signOut,

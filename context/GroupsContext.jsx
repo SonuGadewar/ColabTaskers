@@ -1,6 +1,7 @@
 import { INITIAL_GROUPS } from "@/constants/mockGroups";
 import { useAuth } from "@/context/AuthContext";
-import { createContext, useContext, useState } from "react";
+import { usePersistedState } from "@/hooks/usePersistedState";
+import { createContext, useContext } from "react";
 
 const DEFAULT_AVATAR = require("../assets/images/user.png");
 
@@ -8,7 +9,10 @@ const GroupsContext = createContext(null);
 
 export const GroupsProvider = ({ children }) => {
   const { user } = useAuth();
-  const [groups, setGroups] = useState(INITIAL_GROUPS);
+  const [groups, setGroups, isHydrated] = usePersistedState(
+    "@colab/groups",
+    INITIAL_GROUPS
+  );
 
   const createGroup = ({ name, emoji }) => {
     const trimmed = name.trim();
@@ -59,6 +63,7 @@ export const GroupsProvider = ({ children }) => {
     <GroupsContext.Provider
       value={{
         groups,
+        isHydrated,
         createGroup,
         leaveGroup,
         deleteGroup,

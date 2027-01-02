@@ -1,20 +1,28 @@
 import { INITIAL_TASKS } from "@/constants/mockGroups";
 import { useAuth } from "@/context/AuthContext";
 import { useGroups } from "@/context/GroupsContext";
-import { createContext, useContext, useEffect, useState } from "react";
+import { usePersistedState } from "@/hooks/usePersistedState";
+import { createContext, useContext, useEffect } from "react";
 
 const TasksContext = createContext(null);
 
 export const TasksProvider = ({ children }) => {
   const { user } = useAuth();
-  const { groups } = useGroups();
-  const [tasks, setTasks] = useState(INITIAL_TASKS);
+  const { groups, isHydrated: isGroupsHydrated } = useGroups();
+  const [tasks, setTasks, isHydrated] = usePersistedState(
+    "@colab/tasks",
+    INITIAL_TASKS
+  );
 
-  // Prune tasks when a group is left or deleted.
+  // Prune tasks when a group is left or deleted (only after both hydrate).
   useEffect(() => {
+    if (!isGroupsHydrated || !isHydrated) return;
     const activeGroupIds = new Set(groups.map((grp) => grp.id));
-    setTasks((prev) => prev.filter((task) => activeGroupIds.has(task.groupId)));
-  }, [groups]);
+    setTasks((prev) => {
+      const next = prev.filter((task) => activeGroupIds.has(task.groupId));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [groups, isGroupsHydrated, isHydrated, setTasks]);
 
   const isUserGroupAdmin = (groupId) => {
     const targetGroup = groups.find((grp) => grp.id === groupId);
@@ -193,6 +201,7 @@ export const TasksProvider = ({ children }) => {
     <TasksContext.Provider
       value={{
         tasks,
+        isHydrated,
         createTask,
         toggleTaskItem,
         addTaskItem,

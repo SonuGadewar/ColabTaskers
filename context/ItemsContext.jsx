@@ -1,10 +1,14 @@
 import { INITIAL_CATALOG_ITEMS } from "@/constants/mockGroups";
-import { createContext, useContext, useState } from "react";
+import { usePersistedState } from "@/hooks/usePersistedState";
+import { createContext, useContext } from "react";
 
 const ItemsContext = createContext(null);
 
 export const ItemsProvider = ({ children }) => {
-  const [catalogItems, setCatalogItems] = useState(INITIAL_CATALOG_ITEMS);
+  const [catalogItems, setCatalogItems, isHydrated] = usePersistedState(
+    "@colab/items",
+    INITIAL_CATALOG_ITEMS
+  );
 
   const addCatalogItem = ({ name, category, unit }) => {
     const trimmedName = name.trim();
@@ -44,6 +48,7 @@ export const ItemsProvider = ({ children }) => {
     <ItemsContext.Provider
       value={{
         catalogItems,
+        isHydrated,
         addCatalogItem,
         updateCatalogItem,
         deleteCatalogItem,
