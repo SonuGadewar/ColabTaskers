@@ -1,7 +1,8 @@
 import { Colors, Fonts } from "@/constants/GlobalColors";
+import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Alert,
   Image,
@@ -21,6 +22,24 @@ const SignIn = () => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [focusedField, setFocusedField] = useState(null);
+  const scrollViewRef = useRef(null);
+  const { keyboardHeight, isKeyboardVisible } = useKeyboardInset();
+
+  useEffect(() => {
+    if (isKeyboardVisible) {
+      const timer = setTimeout(() => {
+        scrollViewRef.current?.scrollToEnd({ animated: true });
+      }, 80);
+      return () => clearTimeout(timer);
+    }
+  }, [isKeyboardVisible]);
+
+  const handleFieldFocus = (fieldName) => {
+    setFocusedField(fieldName);
+    setTimeout(() => {
+      scrollViewRef.current?.scrollToEnd({ animated: true });
+    }, 80);
+  };
 
   const handleLogin = () => {
     router.replace("/(root)/(tabs)/Home");
@@ -29,12 +48,17 @@ const SignIn = () => {
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={styles.flexOne}
       >
         <ScrollView
+          ref={scrollViewRef}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            isKeyboardVisible && styles.scrollContentKeyboard,
+            keyboardHeight > 0 && { paddingBottom: keyboardHeight + 24 },
+          ]}
           keyboardShouldPersistTaps="handled"
         >
           {/* Brand Header */}
@@ -88,7 +112,7 @@ const SignIn = () => {
                   textContentType="emailAddress"
                   value={email}
                   onChangeText={setEmail}
-                  onFocus={() => setFocusedField("email")}
+                  onFocus={() => handleFieldFocus("email")}
                   onBlur={() => setFocusedField(null)}
                   returnKeyType="next"
                 />
@@ -139,7 +163,7 @@ const SignIn = () => {
                   autoComplete="password"
                   value={password}
                   onChangeText={setPassword}
-                  onFocus={() => setFocusedField("password")}
+                  onFocus={() => handleFieldFocus("password")}
                   onBlur={() => setFocusedField(null)}
                   returnKeyType="done"
                   onSubmitEditing={handleLogin}
@@ -215,6 +239,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 20,
     paddingVertical: 28,
+  },
+  scrollContentKeyboard: {
+    justifyContent: "flex-start",
+    paddingTop: 12,
   },
   brandSection: {
     alignItems: "center",
