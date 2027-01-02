@@ -2,7 +2,9 @@ import NewTaskModal from "@/app/components/tasks/NewTaskModal";
 import TaskCard from "@/app/components/tasks/TaskCard";
 import { Colors, Fonts } from "@/constants/GlobalColors";
 import { TASK_CATEGORIES } from "@/constants/AppConstants";
+import { useGroups } from "@/context/GroupsContext";
 import { useTasks } from "@/context/TasksContext";
+import { useTemplates } from "@/context/TemplatesContext";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
@@ -15,7 +17,9 @@ const FILTER_OPTIONS = [
 ];
 
 const Tasks = () => {
-  const { groups, tasks, templates, createTask } = useTasks();
+  const { groups } = useGroups();
+  const { templates } = useTemplates();
+  const { tasks, createTask } = useTasks();
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [isNewTaskOpen, setIsNewTaskOpen] = useState(false);
 

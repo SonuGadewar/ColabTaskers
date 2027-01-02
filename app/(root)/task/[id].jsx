@@ -7,6 +7,8 @@ import {
   ITEM_UNIT_OPTIONS,
 } from "@/constants/AppConstants";
 import { CURRENT_USER } from "@/constants/mockGroups";
+import { useGroups } from "@/context/GroupsContext";
+import { useItems } from "@/context/ItemsContext";
 import { useTasks } from "@/context/TasksContext";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
@@ -29,10 +31,10 @@ const TaskDetailScreen = () => {
   const { id } = useLocalSearchParams();
   const taskId = Array.isArray(id) ? id[0] : id;
 
+  const { groups } = useGroups();
+  const { catalogItems } = useItems();
   const {
-    groups,
     tasks,
-    catalogItems,
     toggleTaskItem,
     addTaskItem,
     updateTaskItem,

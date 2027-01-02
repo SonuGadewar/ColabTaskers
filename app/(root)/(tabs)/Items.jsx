@@ -2,7 +2,7 @@ import ItemCard from "@/app/components/items/ItemCard";
 import ItemFormModal from "@/app/components/items/ItemFormModal";
 import { Colors, Fonts } from "@/constants/GlobalColors";
 import { ITEM_CATEGORIES } from "@/constants/AppConstants";
-import { useTasks } from "@/context/TasksContext";
+import { useItems } from "@/context/ItemsContext";
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
 import {
@@ -24,7 +24,7 @@ const Items = () => {
     addCatalogItem,
     updateCatalogItem,
     deleteCatalogItem,
-  } = useTasks();
+  } = useItems();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");

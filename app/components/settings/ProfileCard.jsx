@@ -1,8 +1,7 @@
 import { Colors, Fonts } from "@/constants/GlobalColors";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-const ProfileCard = ({ data = {} }) => {
-  console.log(data);
+const ProfileCard = ({ data = {}, onEditPress }) => {
   return (
     <View style={styles.profileCardWrap}>
       {/* profile picture */}
@@ -27,7 +26,12 @@ const ProfileCard = ({ data = {} }) => {
       </View>
 
       <View style={styles.profileCardEditBtnWrap}>
-        <TouchableOpacity style={styles.profileCardEditBtn} onPress={() => {}}>
+        <TouchableOpacity
+          style={styles.profileCardEditBtn}
+          onPress={onEditPress}
+          accessibilityRole="button"
+          accessibilityLabel="Edit Profile"
+        >
           <Text style={styles.profileCardEditBtnText}>Edit Profile</Text>
         </TouchableOpacity>
       </View>

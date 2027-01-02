@@ -2,6 +2,7 @@ import CreateGroupCard from "@/app/components/home/CreateGroupCard";
 import CreateGroupModal from "@/app/components/home/CreateGroupModal";
 import GroupCard from "@/app/components/home/GroupCard";
 import { Colors, Fonts } from "@/constants/GlobalColors";
+import { useGroups } from "@/context/GroupsContext";
 import { useTasks } from "@/context/TasksContext";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -23,7 +24,8 @@ const GROUP_FILTERS = [
 ];
 
 const Groups = () => {
-  const { groups, tasks, createGroup } = useTasks();
+  const { groups, createGroup } = useGroups();
+  const { tasks } = useTasks();
   const [selectedFilter, setSelectedFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [isCreateModalVisible, setIsCreateModalVisible] = useState(false);

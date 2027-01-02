@@ -2,7 +2,8 @@ import CreateGroupCard from "@/app/components/home/CreateGroupCard";
 import CreateGroupModal from "@/app/components/home/CreateGroupModal";
 import GroupCard from "@/app/components/home/GroupCard";
 import { Colors, Fonts } from "@/constants/GlobalColors";
-import { useTasks } from "@/context/TasksContext";
+import { useAuth } from "@/context/AuthContext";
+import { useGroups } from "@/context/GroupsContext";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
@@ -17,7 +18,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const Home = () => {
-  const { groups, createGroup } = useTasks();
+  const { user } = useAuth();
+  const { groups, createGroup } = useGroups();
   const [isCreateModalVisible, setIsCreateModalVisible] = useState(false);
 
   const adminGroups = useMemo(
@@ -49,7 +51,9 @@ const Home = () => {
       {/* user welcome  */}
       <View style={styles.userWelcomeWrap}>
         <View style={styles.userWelcomeTextWrap}>
-          <Text style={styles.userWelcomeText}>Hi, Sonu 👋</Text>
+          <Text style={styles.userWelcomeText}>
+            Hi, {user.name} 👋
+          </Text>
         </View>
         <View style={styles.userWelcomeImgWrap}>
           <Image

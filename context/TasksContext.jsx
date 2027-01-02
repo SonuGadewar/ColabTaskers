@@ -1,67 +1,24 @@
-import {
-  INITIAL_CATALOG_ITEMS,
-  INITIAL_GROUPS,
-  INITIAL_TASKS,
-  INITIAL_TEMPLATES,
-} from "@/constants/mockGroups";
-import { createContext, useContext, useState } from "react";
-
-const DEFAULT_AVATAR = require("../assets/images/user.png");
-const SONU_AVATAR = require("../assets/images/avatars/member-sonu.jpg");
+import { INITIAL_TASKS } from "@/constants/mockGroups";
+import { useAuth } from "@/context/AuthContext";
+import { useGroups } from "@/context/GroupsContext";
+import { createContext, useContext, useEffect, useState } from "react";
 
 const TasksContext = createContext(null);
 
 export const TasksProvider = ({ children }) => {
-  const [groups, setGroups] = useState(INITIAL_GROUPS);
+  const { user } = useAuth();
+  const { groups } = useGroups();
   const [tasks, setTasks] = useState(INITIAL_TASKS);
-  const [catalogItems, setCatalogItems] = useState(INITIAL_CATALOG_ITEMS);
-  const [templates, setTemplates] = useState(INITIAL_TEMPLATES);
 
-  const createGroup = ({ name, emoji }) => {
-    const trimmed = name.trim();
-    if (!trimmed) return null;
-    const newGroup = {
-      id: `group-${Date.now()}`,
-      emoji: emoji || "🛒",
-      name: trimmed,
-      isAdmin: true,
-      lastActive: "Active just now",
-      avatars: [SONU_AVATAR || DEFAULT_AVATAR],
-      extraCount: 0,
-      memberCount: 1,
-      members: [
-        {
-          id: "m-sonu",
-          name: "Sonu",
-          isAdmin: true,
-          avatar: SONU_AVATAR || DEFAULT_AVATAR,
-        },
-      ],
-      shoppingLists: [],
-    };
-    setGroups((prev) => [newGroup, ...prev]);
-    return newGroup;
-  };
+  // Prune tasks when a group is left or deleted.
+  useEffect(() => {
+    const activeGroupIds = new Set(groups.map((grp) => grp.id));
+    setTasks((prev) => prev.filter((task) => activeGroupIds.has(task.groupId)));
+  }, [groups]);
 
-  const leaveGroup = (groupId) => {
-    const target = groups.find((grp) => grp.id === groupId);
-    if (!target || target.isAdmin || target.isDefault) {
-      return false;
-    }
-    setGroups((prev) => prev.filter((grp) => grp.id !== groupId));
-    setTasks((prev) => prev.filter((task) => task.groupId !== groupId));
-    return true;
-  };
-
-  const deleteGroup = (groupId) => {
-    const target = groups.find((grp) => grp.id === groupId);
-    if (!target || !target.isAdmin || target.isDefault) {
-      return false;
-    }
-    setGroups((prev) => prev.filter((grp) => grp.id !== groupId));
-    setTasks((prev) => prev.filter((task) => task.groupId !== groupId));
-    setTemplates((prev) => prev.filter((tpl) => tpl.groupId !== groupId));
-    return true;
+  const isUserGroupAdmin = (groupId) => {
+    const targetGroup = groups.find((grp) => grp.id === groupId);
+    return targetGroup?.isAdmin ?? true;
   };
 
   const createTask = ({
@@ -80,8 +37,8 @@ export const TasksProvider = ({ children }) => {
       status: "Active",
       allowMemberAdd,
       allowMemberDelete,
-      createdBy: "Sonu",
-      creatorAvatar: SONU_AVATAR,
+      createdBy: user?.name || "Sonu",
+      creatorAvatar: user?.avatar,
       updatedAt: "Just now",
       items: items.map((item, idx) => ({
         id: `item-${Date.now()}-${idx}`,
@@ -120,8 +77,8 @@ export const TasksProvider = ({ children }) => {
     setTasks((prev) =>
       prev.map((task) => {
         if (task.id !== taskId) return task;
-        const targetGroup = groups.find((grp) => grp.id === task.groupId);
-        const canAdd = targetGroup?.isAdmin || task.allowMemberAdd !== false;
+        const canAdd =
+          isUserGroupAdmin(task.groupId) || task.allowMemberAdd !== false;
         if (!canAdd) return task;
         return {
           ...task,
@@ -146,9 +103,8 @@ export const TasksProvider = ({ children }) => {
     setTasks((prev) =>
       prev.map((task) => {
         if (task.id !== taskId) return task;
-        const targetGroup = groups.find((grp) => grp.id === task.groupId);
         const canDelete =
-          targetGroup?.isAdmin || task.allowMemberDelete !== false;
+          isUserGroupAdmin(task.groupId) || task.allowMemberDelete !== false;
         if (!canDelete) return task;
         return {
           ...task,
@@ -169,9 +125,7 @@ export const TasksProvider = ({ children }) => {
     setTasks((prev) =>
       prev.map((task) => {
         if (task.id !== taskId) return task;
-        const targetGroup = groups.find((grp) => grp.id === task.groupId);
-        const isGroupAdmin = targetGroup?.isAdmin ?? true;
-        if (!isGroupAdmin) return task;
+        if (!isUserGroupAdmin(task.groupId)) return task;
         return {
           ...task,
           updatedAt: "Just now",
@@ -205,9 +159,7 @@ export const TasksProvider = ({ children }) => {
     setTasks((prev) =>
       prev.map((task) => {
         if (task.id !== taskId) return task;
-        const targetGroup = groups.find((grp) => grp.id === task.groupId);
-        const isGroupAdmin = targetGroup?.isAdmin ?? true;
-        if (!isGroupAdmin) return task;
+        if (!isUserGroupAdmin(task.groupId)) return task;
         return {
           ...task,
           allowMemberAdd:
@@ -227,9 +179,7 @@ export const TasksProvider = ({ children }) => {
     setTasks((prev) =>
       prev.map((task) => {
         if (task.id !== taskId) return task;
-        const targetGroup = groups.find((grp) => grp.id === task.groupId);
-        const isGroupAdmin = targetGroup?.isAdmin ?? true;
-        if (!isGroupAdmin) return task;
+        if (!isUserGroupAdmin(task.groupId)) return task;
         return {
           ...task,
           updatedAt: "Just now",
@@ -239,95 +189,10 @@ export const TasksProvider = ({ children }) => {
     );
   };
 
-  const addCatalogItem = ({ name, category, unit }) => {
-    const trimmedName = name.trim();
-    if (!trimmedName) return null;
-    const newItem = {
-      id: `cat-item-${Date.now()}`,
-      name: trimmedName,
-      category: category || "Pantry",
-      unit: unit || "pcs",
-    };
-    setCatalogItems((prev) => [newItem, ...prev]);
-    return newItem;
-  };
-
-  const updateCatalogItem = (itemId, { name, category, unit }) => {
-    const trimmedName = name.trim();
-    if (!trimmedName) return;
-    setCatalogItems((prev) =>
-      prev.map((item) =>
-        item.id === itemId
-          ? {
-              ...item,
-              name: trimmedName,
-              category: category || item.category,
-              unit: unit || item.unit || "pcs",
-            }
-          : item
-      )
-    );
-  };
-
-  const deleteCatalogItem = (itemId) => {
-    setCatalogItems((prev) => prev.filter((item) => item.id !== itemId));
-  };
-
-  const createTemplate = ({
-    groupId,
-    title,
-    category = "Shopping",
-    items = [],
-  }) => {
-    const trimmed = title.trim();
-    if (!trimmed) return null;
-    const newTemplate = {
-      id: `tpl-${Date.now()}`,
-      groupId,
-      title: trimmed,
-      category,
-      items: items.map((item, idx) => ({
-        id: `ti-${Date.now()}-${idx}`,
-        name: item.name,
-        quantity: item.quantity || "",
-        unit: item.unit || "",
-      })),
-    };
-    setTemplates((prev) => [newTemplate, ...prev]);
-    return newTemplate;
-  };
-
-  const updateTemplate = (templateId, { title, category, items }) => {
-    const trimmed = title.trim();
-    if (!trimmed) return;
-    setTemplates((prev) =>
-      prev.map((tpl) =>
-        tpl.id === templateId
-          ? {
-              ...tpl,
-              title: trimmed,
-              category: category || tpl.category,
-              items: Array.isArray(items) ? items : tpl.items,
-            }
-          : tpl
-      )
-    );
-  };
-
-  const deleteTemplate = (templateId) => {
-    setTemplates((prev) => prev.filter((tpl) => tpl.id !== templateId));
-  };
-
   return (
     <TasksContext.Provider
       value={{
-        groups,
         tasks,
-        catalogItems,
-        templates,
-        createGroup,
-        leaveGroup,
-        deleteGroup,
         createTask,
         toggleTaskItem,
         addTaskItem,
@@ -335,12 +200,6 @@ export const TasksProvider = ({ children }) => {
         removeTaskItem,
         updateTaskPermissions,
         toggleTaskStatus,
-        addCatalogItem,
-        updateCatalogItem,
-        deleteCatalogItem,
-        createTemplate,
-        updateTemplate,
-        deleteTemplate,
       }}
     >
       {children}

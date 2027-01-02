@@ -1,4 +1,5 @@
 import { Colors, Fonts } from "@/constants/GlobalColors";
+import { useAuth } from "@/context/AuthContext";
 import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -18,6 +19,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const SignIn = () => {
+  const { signIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -42,6 +44,7 @@ const SignIn = () => {
   };
 
   const handleLogin = () => {
+    signIn({ email });
     router.replace("/(root)/(tabs)/Home");
   };
 

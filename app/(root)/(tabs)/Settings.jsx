@@ -1,18 +1,26 @@
 import { Colors, Fonts } from "@/constants/GlobalColors";
+import { useAuth } from "@/context/AuthContext";
 import { Ionicons } from "@expo/vector-icons";
+import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 // components
 import Account from "../../components/settings/Account";
 import AppSetting from "../../components/settings/AppSetting";
+import ChangePasswordModal from "../../components/settings/ChangePasswordModal";
+import EditProfileModal from "../../components/settings/EditProfileModal";
 import Groups from "../../components/settings/Groups";
 import LogoutDeleteProfile from "../../components/settings/LogoutDeleteProfile";
 import ProfileCard from "../../components/settings/ProfileCard";
 
 const Settings = () => {
+  const { user, updateUserProfile } = useAuth();
+  const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
+
   return (
-    <SafeAreaView style={styles.settingsWrap}>
+    <SafeAreaView style={styles.settingsWrap} edges={["top"]}>
       {/* header  */}
       <View style={styles.settingHeaderWrap}>
         <View style={styles.settingHeaderTextWrap}>
@@ -29,17 +37,20 @@ const Settings = () => {
       </View>
 
       {/* setting body */}
-      <ScrollView style={styles.settingBodyScroll}>
+      <ScrollView
+        style={styles.settingBodyScroll}
+        contentContainerStyle={styles.settingBodyContent}
+      >
         {/* profile card */}
         <ProfileCard
-          data={{
-            name: "Sonu",
-            email: "sonugadewar@gmail.com",
-          }}
+          data={user}
+          onEditPress={() => setIsEditProfileOpen(true)}
         />
 
         {/* account  */}
-        <Account />
+        <Account
+          onChangePasswordPress={() => setIsChangePasswordOpen(true)}
+        />
 
         {/* groups  */}
         <Groups />
@@ -50,6 +61,19 @@ const Settings = () => {
         {/* logout / delete profile */}
         <LogoutDeleteProfile />
       </ScrollView>
+
+      <EditProfileModal
+        visible={isEditProfileOpen}
+        currentName={user.name}
+        email={user.email}
+        onClose={() => setIsEditProfileOpen(false)}
+        onSave={updateUserProfile}
+      />
+
+      <ChangePasswordModal
+        visible={isChangePasswordOpen}
+        onClose={() => setIsChangePasswordOpen(false)}
+      />
     </SafeAreaView>
   );
 };
@@ -89,8 +113,10 @@ const styles = StyleSheet.create({
   },
 
   settingBodyScroll: {
-    // backgroundColor: "red",
-    // paddingBottom: 50,
+    flex: 1,
+  },
+  settingBodyContent: {
+    paddingBottom: 32,
   },
 
   profileCardWrap: {

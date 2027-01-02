@@ -1,10 +1,12 @@
 import { Colors, Fonts } from "@/constants/GlobalColors";
+import { useAuth } from "@/context/AuthContext";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 const LogoutDeleteProfile = () => {
+  const { signOut } = useAuth();
   const [settingsState, setSettingsState] = useState({
     darkMode: false,
   });
@@ -23,8 +25,9 @@ const LogoutDeleteProfile = () => {
 
   const handleLogout = () => {
     try {
+      signOut();
       router.replace("/(auth)/SignIn");
-    } catch (e) {
+    } catch (_e) {
       console.error("[-] Error in logout");
     }
   };

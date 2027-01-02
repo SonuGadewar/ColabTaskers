@@ -1,4 +1,5 @@
 import { Colors, Fonts } from "@/constants/GlobalColors";
+import { useAuth } from "@/context/AuthContext";
 import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -26,6 +27,7 @@ const OTP_LENGTH = 6;
 const RESEND_COOLDOWN_SEC = 30;
 
 const SignUp = () => {
+  const { signUp } = useAuth();
   const [step, setStep] = useState("email");
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
@@ -120,6 +122,7 @@ const SignUp = () => {
       return;
     }
     setErrorMsg("");
+    signUp({ name: fullName, email });
     router.replace("/(root)/(tabs)/Home");
   };
 

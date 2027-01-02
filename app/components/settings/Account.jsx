@@ -1,22 +1,21 @@
 import { Colors, Fonts } from "@/constants/GlobalColors";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { StyleSheet, Switch, Text, View } from "react-native";
+import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 
-const Account = () => {
+const Account = ({ onChangePasswordPress }) => {
   const [settingsState, setSettingsState] = useState({
     notification: true,
   });
 
   const notificationToggleSwitch = (event) => {
     try {
-      //   console.log("event", event);
       setSettingsState((prevState) => ({
         ...prevState,
         notification: event,
       }));
-    } catch (e) {
-      console.error("[-] Error in notication toggle");
+    } catch (_e) {
+      console.error("[-] Error in notification toggle");
     }
   };
 
@@ -27,7 +26,15 @@ const Account = () => {
       {/* card  */}
       <View style={styles.accountCardWrap}>
         {/* change password tile  */}
-        <View style={styles.accountCardTile}>
+        <Pressable
+          onPress={onChangePasswordPress}
+          style={({ pressed }) => [
+            styles.accountCardTile,
+            pressed && styles.accountCardTilePressed,
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel="Change Password"
+        >
           {/* icon  */}
           <View style={styles.accountCardTileIcon}>
             <Ionicons name="lock-closed-outline" size={20} color={Colors.textPrimary} />
@@ -53,7 +60,7 @@ const Account = () => {
               color={Colors.textPrimary}
             />
           </View>
-        </View>
+        </Pressable>
 
         {/* notification */}
         <View style={[styles.accountCardTile, styles.accountCardLastTile]}>
@@ -113,12 +120,15 @@ const styles = StyleSheet.create({
   },
 
   accountCardTile: {
-    height: 40,
+    height: 44,
     flexDirection: "row",
     alignItems: "center",
 
     borderBottomWidth: StyleSheet.hairlineWidth, // thinnest line possible
     borderBottomColor: Colors.border, // or "rgba(0, 0, 0, 0.08)"
+  },
+  accountCardTilePressed: {
+    backgroundColor: Colors.inputBackground,
   },
 
   accountCardLastTile: {

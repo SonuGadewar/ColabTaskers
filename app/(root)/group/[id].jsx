@@ -5,7 +5,10 @@ import TemplatesSection from "@/app/components/group/TemplatesSection";
 import NewTaskModal from "@/app/components/tasks/NewTaskModal";
 import { Colors, Fonts } from "@/constants/GlobalColors";
 import { getGroupDetails } from "@/constants/mockGroups";
+import { useGroups } from "@/context/GroupsContext";
+import { useItems } from "@/context/ItemsContext";
 import { useTasks } from "@/context/TasksContext";
+import { useTemplates } from "@/context/TemplatesContext";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
@@ -28,18 +31,11 @@ const GroupDetailScreen = () => {
   const fallbackName = Array.isArray(name) ? name[0] : name;
   const fallbackEmoji = Array.isArray(emoji) ? emoji[0] : emoji;
 
-  const {
-    groups,
-    tasks,
-    catalogItems,
-    templates,
-    leaveGroup,
-    deleteGroup,
-    createTask,
-    createTemplate,
-    updateTemplate,
-    deleteTemplate,
-  } = useTasks();
+  const { groups, leaveGroup, deleteGroup } = useGroups();
+  const { tasks, createTask } = useTasks();
+  const { catalogItems } = useItems();
+  const { templates, createTemplate, updateTemplate, deleteTemplate } =
+    useTemplates();
 
   const group = useMemo(() => {
     const match = groups.find((entry) => entry.id === groupId);
